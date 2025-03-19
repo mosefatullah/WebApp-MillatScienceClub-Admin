@@ -1,1 +1,1 @@
-# millatscienceclub-backend
+# Millat Science Club API
