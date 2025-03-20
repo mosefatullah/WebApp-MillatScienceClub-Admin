@@ -12,7 +12,7 @@ const { postgresql } = require("../utils/config");
 exports.checkAuth = async (req, res, next) => {
   const token = req.cookies.token;
 
-  if (!token) return res.status(401).json({ error: "No token provided" });
+  if (!token) return res.status(401).json({ error: "Unauthorized" });
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -23,7 +23,7 @@ exports.checkAuth = async (req, res, next) => {
     );
 
     if (session.rows.length === 0)
-      return res.status(401).json({ error: "Session not found or invalid" });
+      return res.status(401).json({ error: "User not found" });
 
     req.user = decoded;
     next();
@@ -32,10 +32,32 @@ exports.checkAuth = async (req, res, next) => {
   }
 };
 
-exports.checkRole = (role) => (req, res, next) => {
-  if (req.userRole !== role) {
-    return res.status(403).json({ error: "Forbidden" });
+exports.checkRole = (role) => async (req, res, next) => {
+  try {
+    const token = req.cookies.token || req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const userId = decoded.userId;
+
+    const result = await postgresql.query(
+      "SELECT role FROM users WHERE id = $1",
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (result.rows[0].role !== role) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: "Invalid token" });
   }
-  next();
 };
 

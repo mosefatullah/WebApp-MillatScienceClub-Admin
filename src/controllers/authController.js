@@ -5,7 +5,7 @@ const validator = require("validator");
 const passwordValidator = require("password-validator");
 const rateLimit = require("express-rate-limit");
 const { postgresql } = require("../utils/config");
-const { checkAuth } = require("../middlewares/authMiddleware");
+const { checkAuth, checkRole } = require("../middlewares/authMiddleware");
 
 const router = express.Router();
 
@@ -165,12 +165,12 @@ const logoutUser = async (req, res) => {
 
 /* ROUTES */
 
-router.post("/signup", registerUser);
+router.post("/signup", checkRole("admin"), registerUser);
 router.post("/login", loginUser);
 router.post("/logout", checkAuth, logoutUser);
 
-router.get("/check", checkAuth, (req, res)=>{
-  res.send("Checking Successful");
+router.get("/check", checkAuth, (req, res) => {
+  res.send("Authenticated");
 });
 
 module.exports = router;
