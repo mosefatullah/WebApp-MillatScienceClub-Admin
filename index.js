@@ -1,17 +1,28 @@
 require("dotenv").config();
 const express = require("express");
+const nodemailer = require("nodemailer");
 const { Client } = require("pg");
+
 const app = express();
 const port = process.env.PORT || 3000;
 
+/* CORS Configuration (Security) */
 const cors = require("cors");
-app.use(cors());
 
+app.use(
+  cors({
+    origin:
+      process.env.NODE_ENV === "development"
+        ? "*"
+        : [/\.mscbd\.org$/, "https://mscbd.org"],
+    credentials: true,
+  })
+);
 
 /* Set up PostgreSQL client */
 const client = new Client({
   user: process.env.DB_USER,
-  host: process.env.DB_HOST,
+  host: process.env.DB_HOST || "localhost",
   database: process.env.DB_DATABASE,
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
@@ -23,8 +34,20 @@ client
   .then(() => console.log("Connected to PostgreSQL database"))
   .catch((err) => console.error("Connection error", err.stack));
 
+/* Mailtrap Configuration */
+var transport = nodemailer.createTransport({
+  host: "smtp.mailtrap.io",
+  port: 587,
+  auth: {
+    user: "api",
+    pass: "b4607524171d91a81233b9570585a83d",
+  },
+});
+
 /* Middleware to parse JSON bodies */
 app.use(express.json());
+
+
 
 /* Sample endpoint to get all members
 app.get("/members", async (req, res) => {
@@ -49,6 +72,8 @@ app.post("/members", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });*/
+
+
 
 /* Start the server */
 app.listen(port, () => {

@@ -1,1 +1,1 @@
-# Millat Science Club API
+# Millat Science Club App
