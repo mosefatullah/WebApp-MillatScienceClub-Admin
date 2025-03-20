@@ -1,14 +1,22 @@
 require("dotenv").config();
 const express = require("express");
-const nodemailer = require("nodemailer");
-const { Client } = require("pg");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+const AuthController = require("./src/controllers/authController");
+
+const {
+  Q_createUserTable,
+  Q_createSessionTable,
+  Q_schema,
+  Q_setSearchPath,
+} = require("./src/utils/queries");
+const { postgresql } = require("./src/utils/config");
+
 /* CORS Configuration (Security) */
 const cors = require("cors");
-
 app.use(
   cors({
     origin:
@@ -19,35 +27,52 @@ app.use(
   })
 );
 
-/* Set up PostgreSQL client */
-const client = new Client({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST || "localhost",
-  database: process.env.DB_DATABASE,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
-});
+/* Cookie */
+app.use(cookieParser());
 
-/* Connect to PostgreSQL */
-client
+/* Set up PostgreSQL client */
+postgresql
   .connect()
   .then(() => console.log("Connected to PostgreSQL database"))
   .catch((err) => console.error("Connection error", err.stack));
 
-/* Mailtrap Configuration */
-var transport = nodemailer.createTransport({
-  host: "smtp.mailtrap.io",
-  port: 587,
-  auth: {
-    user: "api",
-    pass: "b4607524171d91a81233b9570585a83d",
-  },
-});
+/* Basic data setup */
+try {
+  Promise.all([
+    postgresql.query(Q_createUserTable),
+    postgresql.query(Q_createSessionTable),
+  ]);
+} catch (err) {
+  console.error("Error creating table", err.stack);
+}
 
 /* Middleware to parse JSON bodies */
 app.use(express.json());
 
+/* Application routes - v1 */
+app.get("/api/v1", (req, res) => {
+  res.json({
+    name: "MSC App API",
+    version: "1.0.0",
+  });
+});
+app.use("/api/v1/auth", AuthController);
+//app.use("/api/v1/user", UserController);
+//app.use("/api/v1/member", MemberController);
 
+app.get("*", (req, res) => {
+  res.json({});
+});
+
+/* Default error handler */
+app.use((err, req, res, next) => {
+  if (req.headersSent) {
+    return next(err);
+  }
+  res.status(500).json({
+    error: err.message || err || "Internal Server Error",
+  });
+});
 
 /* Sample endpoint to get all members
 app.get("/members", async (req, res) => {
@@ -73,9 +98,11 @@ app.post("/members", async (req, res) => {
   }
 });*/
 
-
-
 /* Start the server */
 app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
+  console.log(
+    `Running on http://localhost:${port} - ${
+      process.env.NODE_ENV || "production"
+    } mode`
+  );
 });
