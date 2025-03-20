@@ -1,5 +1,5 @@
 {
-  "name": "msc-backend",
+  "name": "msc-app-server",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -10,16 +10,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mosefatullah/millatscienceclub-backend.git"
+    "url": "git+https://github.com/mosefatullah/millatscienceclub-app.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/mosefatullah/millatscienceclub-backend/issues"
+    "url": "https://github.com/mosefatullah/millatscienceclub-app/issues"
   },
-  "homepage": "https://github.com/mosefatullah/millatscienceclub-backend#readme",
+  "homepage": "https://github.com/mosefatullah/millatscienceclub-app#readme",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
