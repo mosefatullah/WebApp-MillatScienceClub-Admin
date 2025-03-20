@@ -9,9 +9,7 @@ const AuthController = require("./src/controllers/authController");
 
 const {
   Q_createUserTable,
-  Q_createSessionTable,
-  Q_schema,
-  Q_setSearchPath,
+  Q_createSessionTable
 } = require("./src/utils/queries");
 const { postgresql } = require("./src/utils/config");
 
@@ -27,7 +25,7 @@ app.use(
   })
 );
 
-/* Cookie */
+/* Others */
 app.use(cookieParser());
 
 /* Set up PostgreSQL client */

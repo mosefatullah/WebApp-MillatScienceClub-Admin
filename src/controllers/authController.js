@@ -1,7 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const express = require("express");
-const passport = require("../utils/passport");
 const validator = require("validator");
 const passwordValidator = require("password-validator");
 const rateLimit = require("express-rate-limit");
@@ -173,18 +172,5 @@ router.post("/logout", checkAuth, logoutUser);
 router.get("/check", checkAuth, (req, res)=>{
   res.send("Checking Successful");
 });
-
-router.get(
-  "/google",
-  passport.authenticate("google", { scope: ["profile", "email"] })
-);
-
-router.get(
-  "/google/callback",
-  passport.authenticate("google", { failureRedirect: "/" }),
-  (req, res) => {
-    res.send("Google Login Successful");
-  }
-);
 
 module.exports = router;
