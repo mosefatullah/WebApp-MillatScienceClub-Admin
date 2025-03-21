@@ -130,8 +130,8 @@ const loginUser = [
       res.cookie("token", token, {
         httpOnly: true,
         secure:
-          process.env.NODE_ENV ===
-          "production" /* Ensure cookies are sent over HTTPS in production */,
+          process.env.NODE_ENV !==
+          "development" /* Ensure cookies are sent over HTTPS in production */,
         maxAge: 7 * 24 * 60 * 60 * 1000 /* 7 days expiration */,
         sameSite: "Strict" /* Improve security against cross-site attacks */,
       });
@@ -169,8 +169,8 @@ router.post("/signup", checkRole("admin"), registerUser);
 router.post("/login", loginUser);
 router.post("/logout", checkAuth, logoutUser);
 
-router.get("/check", checkAuth, (req, res) => {
-  res.send("Authenticated");
+router.get("/verify", checkAuth, (req, res) => {
+  res.json({ message: "Authenticated" });
 });
 
 module.exports = router;

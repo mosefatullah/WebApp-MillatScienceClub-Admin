@@ -1,18 +1,19 @@
-
 import { useState } from "react";
 
 /* Components */
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
 import TextField from "@mui/material/TextField";
-import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
+import { login } from "../utils/data";
+import { useNavigate } from "react-router";
 
 function Login() {
   const [submitDisabled, setSubmitDisabled] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -20,6 +21,17 @@ function Login() {
     const email = data.get("email");
     const password = data.get("password");
     setSubmitDisabled(true);
+    login(
+      { email, password },
+      () => {
+        setSubmitDisabled(false);
+        navigate("/");
+      },
+      (e) => {
+        console.log(e);
+        setSubmitDisabled(false);
+      }
+    );
   };
   return (
     <>
@@ -34,7 +46,6 @@ function Login() {
           }}
         >
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 4 }}>
-            
             <TextField
               margin="normal"
               required
@@ -63,27 +74,6 @@ function Login() {
             >
               Sign In
             </Button>
-            <Grid container>
-              <Grid item xs>
-                <Link
-                  href="#"
-                  variant="body2"
-                  onClick={() => {
-                    setErrorAlert(
-                      "Login with the google account with the same email. Or, contact us to reset your password. We will send you a new password."
-                    );
-                    setOpenAlert(true);
-                  }}
-                >
-                  Forgot password?
-                </Link>
-              </Grid>
-              <Grid item>
-                <Link href="mailto:" variant="body2">
-                  {"Trouble logging in? Contact us."}
-                </Link>
-              </Grid>
-            </Grid>
           </Box>
         </Box>
         <Typography
