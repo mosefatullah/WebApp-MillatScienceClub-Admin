@@ -6,11 +6,14 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 const AuthController = require("./src/controllers/authController");
+const MemberController = require("./src/controllers/memberController");
+
 
 const {
   Q_createUserTable,
-  Q_createSessionTable
-} = require("./src/utils/queries");
+  Q_createSessionTable,
+  Q_createMemberTable
+} = require("./src/utils/tables");
 const { postgresql } = require("./src/utils/config");
 
 /* CORS Configuration (Security) */
@@ -39,6 +42,7 @@ try {
   Promise.all([
     postgresql.query(Q_createUserTable),
     postgresql.query(Q_createSessionTable),
+    postgresql.query(Q_createMemberTable),
   ]);
 } catch (err) {
   console.error("Error creating table", err.stack);
@@ -55,8 +59,7 @@ app.get("/api/v1", (req, res) => {
   });
 });
 app.use("/api/v1/auth", AuthController);
-//app.use("/api/v1/user", UserController);
-//app.use("/api/v1/member", MemberController);
+app.use("/api/v1/member", MemberController);
 
 app.get("*", (req, res) => {
   res.status(404).send("");

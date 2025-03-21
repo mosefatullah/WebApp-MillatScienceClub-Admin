@@ -1,0 +1,99 @@
+import { useState, useEffect } from "react";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Checkbox from "@mui/material/Checkbox";
+import IconButton from "@mui/material/IconButton";
+import SettingsIcon from "@mui/icons-material/Settings";
+import { api } from "../utils/data";
+import { Box } from "@mui/material";
+
+export default function Member() {
+  const [checked, setChecked] = useState([]);
+  const [members, setMembers] = useState([]);
+
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  const fetchMembers = async () => {
+    try {
+      const response = await fetch(api + "/member/list", {
+        method: "GET",
+        credentials: "include",
+      });
+      const data = await response.json();
+      setMembers(data.data);
+    } catch (error) {
+      console.error("Error fetching members:", error);
+    }
+  };
+
+  const handleToggle = (memberId) => () => {
+    const currentIndex = checked.indexOf(memberId);
+    const newChecked = [...checked];
+
+    if (currentIndex === -1) {
+      newChecked.push(memberId);
+    } else {
+      newChecked.splice(currentIndex, 1);
+    }
+
+    setChecked(newChecked);
+  };
+
+  return (
+    <>
+      <h1 style={{marginTop: "10px"}}>Members</h1>
+      <List style={{
+        width:"100%",
+        maxWidth: "800px"
+      }}>
+        {Array.isArray(members) &&
+          members.map((member) => {
+            const labelId = `checkbox-list-label-${member.member_id}`;
+
+            return (
+              <ListItem key={member.member_id} disablePadding>
+                <ListItemButton onClick={handleToggle(member.member_id)} dense>
+                  <ListItemIcon>
+                    <Checkbox
+                      edge="start"
+                      checked={checked.includes(member.member_id)}
+                      tabIndex={-1}
+                      disableRipple
+                    />
+                  </ListItemIcon>
+                  <Box
+                    sx={{
+                      display: {
+                        xs: "block",
+                        sm: "flex",
+                      },
+                      gap: "1rem",
+                    }}
+                  >
+                    <ListItemText
+                      id={labelId}
+                      primary={`${member.first_name} ${member.last_name}`}
+                      secondary={member.email}
+                    />
+                    <ListItemText
+                      id={labelId}
+                      primary={member.member_id}
+                      secondary={member.education_institution}
+                    />
+                  </Box>
+                </ListItemButton>
+                <IconButton edge="end" aria-label="comments">
+                  <SettingsIcon />
+                </IconButton>
+              </ListItem>
+            );
+          })}
+      </List>
+    </>
+  );
+}

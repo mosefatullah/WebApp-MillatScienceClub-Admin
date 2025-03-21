@@ -13,7 +13,7 @@ exports.postgresql = new Client({
 
 /* Mailtrap Configuration */
 exports.mailtrap = nodemailer.createTransport({
-  host: "smtp.mailtrap.io",
+  host: "live.smtp.mailtrap.io",
   port: 587,
   auth: {
     user: "api",

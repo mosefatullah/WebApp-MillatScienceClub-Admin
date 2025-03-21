@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import Login from "./pages/Login";
 import L from "./components/Layout";
 import Dash from "./pages/Dash";
+import Member from "./pages/Member";
 
 function App() {
   return (
@@ -18,7 +19,7 @@ function App() {
           />
           <Route path="/admin" element={<L></L>} />
           <Route path="/events" element={<L></L>} />
-          <Route path="/members" element={<L></L>} />
+          <Route path="/members" element={<L><Member /></L>} />
           <Route path="/resources" element={<L></L>} />
           <Route
             path="/login"

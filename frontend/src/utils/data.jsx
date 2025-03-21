@@ -26,7 +26,7 @@ async function through(method, url, body, success, error) {
     });
 }
 
-const api = "http://localhost:3000/api/v1";
+export const api = "http://localhost:3000/api/v1";
 
 export const login = ({ email, password }, success, error) => {
   through("POST", api + "/auth/login", { email, password }, success, error);
