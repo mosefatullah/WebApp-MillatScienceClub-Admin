@@ -59,7 +59,7 @@ app.use("/api/v1/auth", AuthController);
 //app.use("/api/v1/member", MemberController);
 
 app.get("*", (req, res) => {
-  res.json({});
+  res.status(404).send("");
 });
 
 /* Default error handler */

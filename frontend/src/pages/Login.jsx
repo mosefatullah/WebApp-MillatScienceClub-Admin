@@ -28,7 +28,15 @@ function Login() {
         navigate("/");
       },
       (e) => {
-        console.log(e);
+        let m = "";
+        if (e && e.error) {
+          m = e.error;
+        } else if (Array.isArray(e)) {
+          e.map((v, i) => {
+            m += v.error + "; ";
+          });
+        }
+        alert(m);
         setSubmitDisabled(false);
       }
     );

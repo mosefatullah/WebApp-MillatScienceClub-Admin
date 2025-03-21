@@ -61,7 +61,7 @@ function Layout(props) {
         return navigate("/login");
       }
     );
-  }, [location]);
+  }, [location.pathname]);
 
   const Navbar = () => {
     return (

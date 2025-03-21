@@ -30,7 +30,9 @@ schema
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000 /* 5 requests per 15 minutes */,
   max: 5 /* Limit each IP to 5 requests per windowMs */,
-  message: "Too many login attempts from this IP, please try again later.",
+  message: {
+    error: "Too many login attempts from this IP, please try again later.",
+  },
 });
 
 /* FUNCTIONS */
