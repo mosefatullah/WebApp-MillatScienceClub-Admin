@@ -63,7 +63,7 @@ const registerMember = async (req, res) => {
 
     const member_id = await generateMemberId();
 
-    const newMember = await postgresql.query(
+    await postgresql.query(
       `INSERT INTO members (member_id, email, first_name, last_name, phone, gender, education_institution, major, payment_reference_code)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
       [
@@ -72,7 +72,7 @@ const registerMember = async (req, res) => {
         first_name,
         last_name,
         phone,
-        gender,
+        gender || null,
         education_institution,
         major,
         payment_reference_code,
@@ -126,7 +126,7 @@ const registerMember = async (req, res) => {
       });
     });
   } catch (error) {
-    res.status(500).json({ message: "Server error, please try again later." });
+    res.status(500).json({ message: "Server error, please try again later.", msg: error });
   }
 };
 

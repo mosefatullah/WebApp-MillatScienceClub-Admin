@@ -13,10 +13,18 @@ exports.postgresql = new Client({
 
 /* Mailtrap Configuration */
 exports.mailtrap = nodemailer.createTransport({
-  host: "live.smtp.mailtrap.io",
-  port: 587,
+  host: "live." + process.env.MAILTRAP_HOST,
+  port: process.env.MAILTRAP_PORT,
   auth: {
-    user: "api",
-    pass: "b4607524171d91a81233b9570585a83d",
+    user: process.env.MAILTRAP_USER,
+    pass: process.env.MAILTRAP_PASSWORD,
+  },
+});
+exports.bulkmail = nodemailer.createTransport({
+  host: "bulk." + process.env.MAILTRAP_HOST,
+  port: process.env.MAILTRAP_PORT,
+  auth: {
+    user: process.env.MAILTRAP_USER,
+    pass: process.env.MAILTRAP_PASSWORD,
   },
 });

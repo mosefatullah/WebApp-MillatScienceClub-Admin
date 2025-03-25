@@ -3,9 +3,8 @@ exports.Q_createUserTable = `
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    password VARCHAR(255),
-    google_id VARCHAR(255) UNIQUE,
-    role VARCHAR(50) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),  -- 'user', 'admin', etc.
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'moderator' CHECK (role IN ('moderator', 'admin')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
@@ -15,9 +14,9 @@ exports.Q_createSessionTable = `
   CREATE TABLE IF NOT EXISTS sessions (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE CASCADE,
-    token TEXT NOT NULL,  -- JWT Token
+    token TEXT NOT NULL,
     device_info VARCHAR(255),
-    expires_at TIMESTAMP NOT NULL,  -- Expiry timestamp
+    expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
 `;
