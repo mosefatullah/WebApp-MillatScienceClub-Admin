@@ -1,36 +1,41 @@
 require("dotenv").config();
+
 const express = require("express");
-const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 const AuthController = require("./src/controllers/authController");
 const MemberController = require("./src/controllers/memberController");
+const EventController = require("./src/controllers/eventController");
+const uploadController = require("./src/controllers/uploadController");
 
 const {
  Q_createUserTable,
  Q_createSessionTable,
  Q_createMemberTable,
+ Q_createEventTable,
+ Q_functionUpdateTimestamp,
 } = require("./src/utils/tables");
 const { postgresql } = require("./src/utils/config");
 
-/* CORS Configuration (Security) */
+/* Security */
 const cors = require("cors");
 const { commonCode, commonError } = require("./src/utils/errors");
 app.use(
  cors({
   origin:
    process.env.NODE_ENV === "development"
-    ? ["http://localhost:5173", "http://localhost:5174"]
+    ? "*"
     : [/\.mscbd\.org$/, "https://mscbd.org"],
   credentials: true,
  })
 );
+app.disable("x-powered-by");
 
 /* Others */
+const cookieParser = require("cookie-parser");
 app.use(cookieParser());
-app.disable("x-powered-by");
 
 /* Set up PostgreSQL client */
 postgresql
@@ -41,16 +46,19 @@ postgresql
 /* Basic data setup */
 try {
  Promise.all([
+  postgresql.query(Q_functionUpdateTimestamp),
   postgresql.query(Q_createUserTable),
   postgresql.query(Q_createSessionTable),
   postgresql.query(Q_createMemberTable),
+  postgresql.query(Q_createEventTable),
  ]);
 } catch (err) {
  console.error("Error creating table", err.stack);
 }
 
-/* Middleware to parse JSON bodies */
+/* Middleware to parse different bodies */
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 /* Application routes - v1 */
 const welcome = (req, res) => {
@@ -61,6 +69,8 @@ const welcome = (req, res) => {
 };
 app.use("/api/v1/auth", AuthController);
 app.use("/api/v1/member", MemberController);
+app.use("/api/v1/event", EventController);
+app.use("/api/v1/upload", uploadController);
 app.get("*", welcome);
 
 app.get("*", (req, res) => {

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Upload Image</h1>
+
+    <!-- Image Upload Form -->
+    <form id="uploadForm">
+        <label for="fileInput">Choose an image file (optional):</label>
+        <input type="file" id="fileInput" name="image" accept="image/*"><br><br>
+
+        <button type="submit">Upload</button>
+    </form>
+
+    <div class="result" id="result"></div>
+
+    <script>
+        const uploadForm = document.getElementById("uploadForm");
+        const resultDiv = document.getElementById("result");
+
+        uploadForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const fileInput = document.getElementById("fileInput");
+
+            let formData = new FormData();
+
+            if (fileInput.files.length > 0) {
+                formData.append("image", fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch("http://localhost:3000/api/v1/upload/image", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+            <h2>Upload Success!</h2>
+            <p>File: <strong>${result.data.file || "N/A"}</strong></p>
+            <p>Image URL: <a href="${result.data.file}" target="_blank">View Image</a></p>
+          `;
+                } else {
+                    resultDiv.innerHTML = `<h2>Error: ${result.error.message}</h2>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h2>Error: ${error.message}</h2>`;
+            }
+        });
+    </script>
+
+</body>
+
+</html>

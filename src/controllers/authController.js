@@ -1,14 +1,15 @@
+const express = require("express");
+const router = express.Router();
+
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const express = require("express");
 const validator = require("validator");
 const passwordValidator = require("password-validator");
 const rateLimit = require("express-rate-limit");
+
 const { postgresql } = require("../utils/config");
 const { checkAuth, checkRole } = require("../middlewares/authMiddleware");
 const { commonCode, commonError } = require("../utils/errors");
-
-const router = express.Router();
 
 const schema = new passwordValidator();
 schema
@@ -39,7 +40,8 @@ const loginLimiter = rateLimit({
  },
 });
 
-/* FUNCTIONS */
+/** MAIN */
+
 const registerUser = async (req, res) => {
  const { name, email, password, role } = req.body;
 
@@ -90,7 +92,6 @@ const registerUser = async (req, res) => {
    .json({ error: { message: commonError, code: "ERROR" } });
  }
 };
-
 const loginUser = [
  loginLimiter,
  async (req, res) => {
@@ -167,21 +168,8 @@ const loginUser = [
  },
 ];
 const logoutUser = async (req, res) => {
- const token = req.cookies.token;
-
- if (!token) return res.json({ data: { message: "Logged out already" } });
-
  try {
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const userId = decoded.userId;
-
-  await postgresql.query(
-   "DELETE FROM sessions WHERE user_id = $1 AND token = $2",
-   [userId, token]
-  );
-
   res.clearCookie("token");
-
   res.json({ data: { message: "Logged out successfully" } });
  } catch (error) {
   res.status(commonCode).json({ error: commonError, code: "ERROR" });

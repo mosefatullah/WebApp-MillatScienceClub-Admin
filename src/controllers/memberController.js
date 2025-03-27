@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
+
 const { postgresql, mailtrap } = require("../utils/config");
-const validateFields = require("../utils/valid");
-const { checkRole } = require("../middlewares/authMiddleware");
+const validateFields = require("../utils/functions");
+const { checkAuth } = require("../middlewares/authMiddleware");
 const { commonError, commonCode } = require("../utils/errors");
 
 const generateMemberId = async (res) => {
@@ -191,7 +192,9 @@ const getMemberList = async (req, res) => {
  }
 };
 
+/* ROUTES */
+
 router.post("/register", registerMember);
-router.get("/list", checkRole("admin"), getMemberList);
+router.get("/list", checkAuth, getMemberList);
 
 module.exports = router;

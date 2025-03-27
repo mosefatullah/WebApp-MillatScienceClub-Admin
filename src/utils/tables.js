@@ -1,38 +1,81 @@
-exports.Q_createUserTable = `
-  CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL DEFAULT 'moderator' CHECK (role IN ('moderator', 'admin')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-  );
-`;
+function createTableWithTime(tableName, columns) {
+ return `
+    CREATE TABLE IF NOT EXISTS ${tableName} (
+      ${columns},
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
 
-exports.Q_createSessionTable = `
-  CREATE TABLE IF NOT EXISTS sessions (
-    id SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(id) ON DELETE CASCADE,
-    token TEXT NOT NULL,
-    device_info VARCHAR(255),
-    expires_at TIMESTAMP NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-  );
-`;
+    -- Drop trigger if it exists
+    DROP TRIGGER IF EXISTS update_${tableName}_timestamp ON ${tableName};
 
-exports.Q_createMemberTable = `
-  CREATE TABLE IF NOT EXISTS members (
-    id SERIAL PRIMARY KEY,
-    member_id VARCHAR(20) UNIQUE NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    phone VARCHAR(20) NOT NULL,
-    gender VARCHAR(10) CHECK (gender IN ('male', 'female')),
-    education_institution VARCHAR(200) NOT NULL,
-    major VARCHAR(150) NOT NULL,
-    payment_reference_code VARCHAR(50) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-  );`;
+    -- Create trigger to update 'updated_at' on row update
+    CREATE TRIGGER update_${tableName}_timestamp
+    BEFORE UPDATE ON ${tableName}
+    FOR EACH ROW
+    EXECUTE FUNCTION update_timestamp();
+  `;
+}
+
+exports.Q_functionUpdateTimestamp = `CREATE OR REPLACE FUNCTION update_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;`;
+
+/* User Table */
+exports.Q_createUserTable = createTableWithTime(
+ "users",
+ `
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(50) NOT NULL DEFAULT 'moderator' CHECK (role IN ('moderator', 'admin'))
+`
+);
+
+/*Session Table */
+exports.Q_createSessionTable = createTableWithTime(
+ "sessions",
+ `
+  id SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL,
+  device_info VARCHAR(255),
+  expires_at TIMESTAMP NOT NULL
+`
+);
+
+/* Member Table */
+exports.Q_createMemberTable = createTableWithTime(
+ "members",
+ `
+  id SERIAL PRIMARY KEY,
+  member_id VARCHAR(20) UNIQUE NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  first_name VARCHAR(100) NOT NULL,
+  last_name VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  gender VARCHAR(10) CHECK (gender IN ('male', 'female')),
+  education_institution VARCHAR(200) NOT NULL,
+  major VARCHAR(150) NOT NULL,
+  payment_reference_code VARCHAR(50) NOT NULL
+`
+);
+
+/* Event Table */
+exports.Q_createEventTable = createTableWithTime(
+ "events",
+ `
+  event_id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  picture VARCHAR(500),
+  description TEXT,
+  event_date DATE NOT NULL,
+  direct_link VARCHAR(500),
+  registration_link VARCHAR(500)
+`
+);
