@@ -24,7 +24,7 @@ exports.Q_createSessionTable = `
 exports.Q_createMemberTable = `
   CREATE TABLE IF NOT EXISTS members (
     id SERIAL PRIMARY KEY,
-    member_id VARCHAR(12) UNIQUE NOT NULL,
+    member_id VARCHAR(20) UNIQUE NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
