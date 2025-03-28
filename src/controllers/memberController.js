@@ -156,6 +156,7 @@ const registerMember = async (req, res) => {
     error: {
      message: commonError,
      code: "ERROR_MAIL",
+     error: mailError.message,
     },
    });
   }

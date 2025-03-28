@@ -18,14 +18,4 @@ exports.mailtrap = nodemailer.createTransport({
   user: process.env.MAIL_USER,
   pass: process.env.MAIL_PASSWORD,
  },
- secure: false,
-});
-exports.bulkmail = nodemailer.createTransport({
- host: "bulk." + process.env.MAIL_HOST,
- port: process.env.MAIL_PORT,
- auth: {
-  user: process.env.MAIL_USER,
-  pass: process.env.MAIL_PASSWORD,
- },
- secure: false,
 });
