@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import L from "./components/Layout";
 import Dash from "./pages/Dash";
 import Member from "./pages/Member";
+import Events from "./pages/Events";
 
 function App() {
   return (
@@ -18,7 +19,7 @@ function App() {
             }
           />
           <Route path="/admin" element={<L></L>} />
-          <Route path="/events" element={<L></L>} />
+          <Route path="/events" element={<L><Events /></L>} />
           <Route path="/members" element={<L><Member /></L>} />
           <Route path="/resources" element={<L></L>} />
           <Route

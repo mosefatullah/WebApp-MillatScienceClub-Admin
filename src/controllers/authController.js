@@ -30,8 +30,8 @@ schema
  .spaces();
 
 const loginLimiter = rateLimit({
- windowMs: 15 * 60 * 1000 /* 5 requests per 15 minutes */,
- max: 5 /* Limit each IP to 5 requests per windowMs */,
+ windowMs: 15 * 60 * 1000 /* 10 requests per 15 minutes */,
+ max: 10 /* Limit each IP to 10 requests per windowMs */,
  message: {
   error: {
    message: "Too many login attempts from this IP, please try again later.",
@@ -83,13 +83,13 @@ const registerUser = async (req, res) => {
   const hashedPassword = await bcrypt.hash(password, 10);
   const result = await postgresql.query(
    "INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role",
-   [name, email, hashedPassword, role]
+   [name, email, hashedPassword, role || "moderator"]
   );
   res.status(201).json({ data: { message: "User registered successfully" } });
  } catch (error) {
   res
    .status(commonCode)
-   .json({ error: { message: commonError, code: "ERROR" } });
+   .json({ error: { message: error.message, code: "ERROR" } });
  }
 };
 const loginUser = [
@@ -133,7 +133,7 @@ const loginUser = [
     });
 
    const token = jwt.sign({ userId: user.rows[0].id }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
+    expiresIn: "12d",
    });
    const existingSession = await postgresql.query(
     "SELECT * FROM sessions WHERE user_id = $1 AND device_info = $2",
@@ -142,12 +142,12 @@ const loginUser = [
 
    if (existingSession.rows.length > 0) {
     await postgresql.query(
-     "UPDATE sessions SET token = $1, expires_at = NOW() + INTERVAL '7 days' WHERE user_id = $2 AND device_info = $3",
+     "UPDATE sessions SET token = $1, expires_at = NOW() + INTERVAL '12 days' WHERE user_id = $2 AND device_info = $3",
      [token, user.rows[0].id, req.headers["user-agent"]]
     );
    } else {
     await postgresql.query(
-     "INSERT INTO sessions (user_id, token, device_info, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '7 days')",
+     "INSERT INTO sessions (user_id, token, device_info, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '12 days')",
      [user.rows[0].id, token, req.headers["user-agent"]]
     );
    }
@@ -156,14 +156,14 @@ const loginUser = [
     secure:
      process.env.NODE_ENV !==
      "development" /* Ensure cookies are sent over HTTPS in production */,
-    maxAge: 7 * 24 * 60 * 60 * 1000 /* 7 days expiration */,
+    maxAge: 12 * 24 * 60 * 60 * 1000 /* 12 days expiration */,
     sameSite: "Strict" /* Improve security against cross-site attacks */,
    });
    res.json({ data: { message: "Logged in successfully" } });
   } catch (error) {
    res
     .status(commonCode)
-    .json({ error: { message: commonError, code: "ERROR" } });
+    .json({ error: { message: error.message, code: "ERROR" } });
   }
  },
 ];

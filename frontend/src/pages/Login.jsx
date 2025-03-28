@@ -22,23 +22,25 @@ function Login() {
     const password = data.get("password");
     setSubmitDisabled(true);
     login(
-      { email, password },
-      () => {
-        setSubmitDisabled(false);
-        navigate("/");
-      },
-      (e) => {
-        let m = "";
-        if (e && e.error) {
-          m = e.error;
-        } else if (Array.isArray(e)) {
-          e.map((v, i) => {
-            m += v.error + "; ";
-          });
+     { email, password },
+     () => {
+      setSubmitDisabled(false);
+      navigate("/");
+     },
+     (e) => {
+      let m = "";
+      if (e && e.error && e.error.message) {
+       m = e.error.message;
+      } else if (Array.isArray(e)) {
+       e.map((v) => {
+        if (v.error && v.error.message) {
+         m += v.error.message + "; ";
         }
-        alert(m);
-        setSubmitDisabled(false);
+       });
       }
+      alert(m);
+      setSubmitDisabled(false);
+     }
     );
   };
   return (
