@@ -30,8 +30,6 @@ const createEvent = async (req, res) => {
  const errors = [];
 
  if (!title) errors.push({ field: "title", error: "Title field is required" });
- if (!picture)
-  errors.push({ field: "picture", error: "Picture field is required" });
  if (!direct_link && !registration_link)
   errors.push({
    field: "direct_link",

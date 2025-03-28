@@ -11,89 +11,117 @@ import { api } from "../utils/data";
 import { Box } from "@mui/material";
 
 export default function Member() {
-  const [checked, setChecked] = useState([]);
-  const [members, setMembers] = useState([]);
+ const [checked, setChecked] = useState([]);
+ const [members, setMembers] = useState([]);
 
-  useEffect(() => {
-    fetchMembers();
-  }, []);
+ useEffect(() => {
+  fetchMembers();
+ }, []);
 
-  const fetchMembers = async () => {
-    try {
-      const response = await fetch(api + "/member/list", {
-        method: "GET",
-        credentials: "include",
-      });
-      const data = await response.json();
-      setMembers(data.data);
-    } catch (error) {
-      console.error("Error fetching members:", error);
-    }
-  };
+ const fetchMembers = async () => {
+  try {
+   const response = await fetch(api + "/member/list", {
+    method: "GET",
+    credentials: "include",
+   });
+   const data = await response.json();
+   setMembers(data.data);
+  } catch (error) {
+   console.error("Error fetching members:", error);
+  }
+ };
 
-  const handleToggle = (memberId) => () => {
-    const currentIndex = checked.indexOf(memberId);
-    const newChecked = [...checked];
+ const handleToggle = (memberId) => () => {
+  const currentIndex = checked.indexOf(memberId);
+  const newChecked = [...checked];
 
-    if (currentIndex === -1) {
-      newChecked.push(memberId);
-    } else {
-      newChecked.splice(currentIndex, 1);
-    }
+  if (currentIndex === -1) {
+   newChecked.push(memberId);
+  } else {
+   newChecked.splice(currentIndex, 1);
+  }
 
-    setChecked(newChecked);
-  };
+  setChecked(newChecked);
+ };
 
-  return (
-    <>
-      <h1 style={{marginTop: "10px"}}>Members</h1>
-      <List style={{
-        width:"100%",
-        maxWidth: "800px"
-      }}>
-        {Array.isArray(members) &&
-          members.map((member) => {
-            const labelId = `checkbox-list-label-${member.member_id}`;
+ return (
+  <>
+   <h1 style={{ marginTop: "10px" }}>Members</h1>
+   <List
+    style={{
+     width: "100%",
+     maxWidth: "800px",
+    }}
+   >
+    {Array.isArray(members) &&
+     members.map((member) => {
+      const labelId = `checkbox-list-label-${member.member_id}`;
 
-            return (
-              <ListItem key={member.member_id} disablePadding>
-                <ListItemButton onClick={handleToggle(member.member_id)} dense>
-                  <ListItemIcon>
-                    <Checkbox
-                      edge="start"
-                      checked={checked.includes(member.member_id)}
-                      tabIndex={-1}
-                      disableRipple
-                    />
-                  </ListItemIcon>
-                  <Box
-                    sx={{
-                      display: {
-                        xs: "block",
-                        sm: "flex",
-                      },
-                      gap: "1rem",
-                    }}
-                  >
-                    <ListItemText
-                      id={labelId}
-                      primary={`${member.first_name} ${member.last_name}`}
-                      secondary={member.email}
-                    />
-                    <ListItemText
-                      id={labelId}
-                      primary={member.member_id}
-                      secondary={member.education_institution}
-                    />
-                  </Box>
-                </ListItemButton>
-                <IconButton edge="end" aria-label="comments">
-                  <SettingsIcon />
-                </IconButton>
-              </ListItem>
-            );
-          })}
-      </List>
-    </>
-  );
+      return (
+       <ListItem key={member.member_id} disablePadding>
+        <ListItemButton onClick={handleToggle(member.member_id)} dense>
+         <ListItemIcon>
+          <Checkbox
+           edge="start"
+           checked={checked.includes(member.member_id)}
+           tabIndex={-1}
+           disableRipple
+          />
+         </ListItemIcon>
+         <Box
+          sx={{
+           display: {
+            xs: "block",
+            md: "flex",
+           },
+           gap: "2rem",
+          }}
+         >
+          <ListItemText
+           id={labelId}
+           primary={
+            <>
+             <span
+              style={{
+               fontWeight: "bold",
+              }}
+             >
+              Name:
+             </span>{" "}
+             {member.first_name} {member.last_name}
+            </>
+           }
+           secondary={member.email}
+          />
+          <ListItemText
+           id={labelId}
+           primary={
+            <>
+             <span
+              style={{
+               fontWeight: "bold",
+              }}
+             >
+              ID:
+             </span>{" "}
+             {member.member_id}
+            </>
+           }
+           secondary={
+            (member.education_institution || "no institution") +
+            " | " +
+            (member.major || "no class/subject")
+           }
+          />
+         </Box>
+        </ListItemButton>
+        <IconButton edge="end" aria-label="comments">
+         <SettingsIcon />
+        </IconButton>
+       </ListItem>
+      );
+     })}
+   </List>
+  </>
+ );
 }

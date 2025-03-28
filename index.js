@@ -6,6 +6,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 const AuthController = require("./src/controllers/authController");
+const UserController = require("./src/controllers/userController");
 const MemberController = require("./src/controllers/memberController");
 const EventController = require("./src/controllers/eventController");
 const uploadController = require("./src/controllers/uploadController");
@@ -26,7 +27,7 @@ app.use(
  cors({
   origin:
    process.env.NODE_ENV === "development"
-    ? "http://localhost:5173"
+    ? [/^(http:\/\/localhost(:\d+)?)$/]
     : [/\.mscbd\.org$/, "https://mscbd.org"],
   credentials: true,
  })
@@ -68,6 +69,7 @@ const welcome = (req, res) => {
  });
 };
 app.use("/api/v1/auth", AuthController);
+app.use("/api/v1/user", UserController);
 app.use("/api/v1/member", MemberController);
 app.use("/api/v1/event", EventController);
 app.use("/api/v1/upload", uploadController);

@@ -159,7 +159,11 @@ const loginUser = [
     maxAge: 12 * 24 * 60 * 60 * 1000 /* 12 days expiration */,
     sameSite: "Strict" /* Improve security against cross-site attacks */,
    });
-   res.json({ data: { message: "Logged in successfully" } });
+   res.json({
+    data: {
+     message: "Logged in successfully",
+    },
+   });
   } catch (error) {
    res
     .status(commonCode)
@@ -178,12 +182,17 @@ const logoutUser = async (req, res) => {
 
 /* ROUTES */
 
-router.post("/signup", checkRole("admin"), registerUser);
+router.post("/signup", checkAuth, checkRole("admin"), registerUser);
 router.post("/login", loginUser);
 router.post("/logout", checkAuth, logoutUser);
 
 router.get("/verify", checkAuth, (req, res) => {
- res.json({ data: { message: "Authenticated" } });
+ res.json({
+  data: {
+   message: "Authenticated",
+   user: req.user,
+  },
+ });
 });
 
 module.exports = router;

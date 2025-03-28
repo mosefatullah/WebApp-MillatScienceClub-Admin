@@ -13,10 +13,11 @@ const { commonCode, commonError } = require("../utils/errors");
 exports.checkAuth = async (req, res, next) => {
  const token = req.cookies.token;
 
- if (!token)
+ if (!token) {
   return res
    .status(401)
    .json({ error: { message: "Unauthorized", code: "ERROR" } });
+ }
 
  try {
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -31,7 +32,15 @@ exports.checkAuth = async (req, res, next) => {
     .status(401)
     .json({ error: { message: "Unauthorized", code: "ERROR_INVALID-TOKEN" } });
 
-  req.user = decoded;
+  const user = await postgresql.query("SELECT * FROM users WHERE id = $1", [
+   decoded.userId,
+  ]);
+  req.user = {
+   userId: decoded.userId,
+   email: user.rows[0].email,
+   role: user.rows[0].role,
+   name: user.rows[0].name,
+  };
   next();
  } catch (error) {
   res
@@ -42,15 +51,7 @@ exports.checkAuth = async (req, res, next) => {
 
 exports.checkRole = (role) => async (req, res, next) => {
  try {
-  const token = req.cookies.token;
-  if (!token) {
-   return res
-    .status(401)
-    .json({ error: { message: "Unauthorized", code: "ERROR" } });
-  }
-
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const userId = decoded.userId;
+  const userId = req.user.userId;
 
   const result = await postgresql.query(
    "SELECT role FROM users WHERE id = $1",
