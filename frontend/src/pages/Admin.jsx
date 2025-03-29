@@ -262,7 +262,7 @@ export default function Admin() {
        </Typography>
 
        <List dense sx={{ width: "100%", maxWidth: 550 }}>
-        {userList.length > 0 ? (
+        {Array.isArray(userList) ? (
          userList.map((user) => {
           return (
            <ListItem

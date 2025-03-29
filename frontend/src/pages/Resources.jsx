@@ -129,65 +129,76 @@ function Resources() {
    </div>
 
    <Grid container spacing={4}>
-    {resources.map((resource, index) => (
-     <Grid item xs={12} md={6} lg={4} key={index}>
-      <Card sx={{ width: "100%" }}>
-       <CardMedia
-        component="img"
-        alt={resource.title}
-        image={resource.thumbnail_url || Banner}
-        sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
-       />
-       <CardContent>
-        <Typography gutterBottom variant="h5" component="div" sx={{ fontSize: "1.2rem", fontWeight: "medium" }}>
-         {resource.title}
-        </Typography>
-        <Typography
-         variant="body2"
+    {Array.isArray(resources) &&
+     resources.map((resource, index) => (
+      <Grid item xs={12} md={6} lg={4} key={index}>
+       <Card sx={{ width: "100%" }}>
+        <CardMedia
+         component="img"
+         alt={resource.title}
+         image={resource.thumbnail_url || Banner}
+         sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
+        />
+        <CardContent>
+         <Typography
+          gutterBottom
+          variant="h5"
+          component="div"
+          sx={{ fontSize: "1.2rem", fontWeight: "medium" }}
+         >
+          {resource.title}
+         </Typography>
+         <Typography
+          variant="body2"
+          sx={{
+           color: "text.secondary",
+           display: "-webkit-box",
+           WebkitBoxOrient: "vertical",
+           overflow: "hidden",
+           WebkitLineClamp: 3,
+          }}
+         >
+          {resource.description || "No description available."}
+         </Typography>
+         {resource.tags && resource.tags.length > 0 && (
+          <Box mt={2}>
+           {resource.tags &&
+            resource.tags.length > 0 &&
+            resource.tags.map((tag, tagIndex) => (
+             <Chip key={tagIndex} label={tag} sx={{ marginRight: 1 }} />
+            ))}
+          </Box>
+         )}
+        </CardContent>
+        <CardActions
          sx={{
-          color: "text.secondary",
-          display: "-webkit-box",
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-          WebkitLineClamp: 3,
+          pt: 0,
          }}
         >
-         {resource.description || "No description available."}
-        </Typography>
-        {resource.tags && resource.tags.length > 0 && (
-         <Box mt={2}>
-          {resource.tags &&
-           resource.tags.length > 0 &&
-           resource.tags.map((tag, tagIndex) => (
-            <Chip key={tagIndex} label={tag} sx={{ marginRight: 1 }} />
-           ))}
-         </Box>
-        )}
-       </CardContent>
-       <CardActions
-        sx={{
-         pt: 0,
-        }}
-       >
-        <Button size="small" href={resource.url} target="_blank" sx={{ mr: 1 }}>
-         {resource.url ? "Resource Link" : "No Link Available"}
-        </Button>
-        <IconButton
-         color="error"
-         onClick={() =>
-          setOpenResourceDelete({
-           flag: true,
-           resource_id: resource.id,
-           resource_name: resource.title,
-          })
-         }
-        >
-         <Delete sx={{ fontSize: "1.1rem" }} />
-        </IconButton>
-       </CardActions>
-      </Card>
-     </Grid>
-    ))}
+         <Button
+          size="small"
+          href={resource.url}
+          target="_blank"
+          sx={{ mr: 1 }}
+         >
+          {resource.url ? "Resource Link" : "No Link Available"}
+         </Button>
+         <IconButton
+          color="error"
+          onClick={() =>
+           setOpenResourceDelete({
+            flag: true,
+            resource_id: resource.id,
+            resource_name: resource.title,
+           })
+          }
+         >
+          <Delete sx={{ fontSize: "1.1rem" }} />
+         </IconButton>
+        </CardActions>
+       </Card>
+      </Grid>
+     ))}
    </Grid>
   </>
  );

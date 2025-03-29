@@ -129,66 +129,67 @@ export default function Events() {
    </div>
 
    <Grid container gap={3}>
-    {events.map((event, index) => (
-     <Grid xs={12} md={6} lg={4} item key={index}>
-      <Card sx={{ width: "100%" }}>
-       <CardMedia
-        component="img"
-        alt={event.title}
-        image={event.picture || Banner}
-        sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
-       />
-       <CardContent>
-        <Typography gutterBottom variant="h5" component="div">
-         {event.title}
-        </Typography>
-        <Typography
-         variant="body2"
-         sx={{
-          color: "text.secondary",
-          display: "-webkit-box",
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-          WebkitLineClamp: 3,
-         }}
-        >
-         {event.description || "No description available."}
-        </Typography>
-       </CardContent>
-       <CardActions>
-        <Button
-         size="small"
-         href={event.direct_link || event.registration_link}
-         target="_blank"
-         sx={{ mr: 1 }}
-        >
-         {event.direct_link ? "Visit Here" : "Registration Link"}
-        </Button>
-        <IconButton
-         color="primary"
-         onClick={() => {
-          setSelectedEventID(event.event_id);
-          setOpenEventModal(true);
-         }}
-        >
-         <Edit sx={{ fontSize: "1.1rem" }} />
-        </IconButton>
-        <IconButton
-         color="error"
-         onClick={() =>
-          setOpenEventDelete({
-           flag: true,
-           event_id: event.event_id,
-           event_name: event.title,
-          })
-         }
-        >
-         <Delete sx={{ fontSize: "1.1rem" }} />
-        </IconButton>
-       </CardActions>
-      </Card>
-     </Grid>
-    ))}
+    {Array.isArray(events) &&
+     events.map((event, index) => (
+      <Grid xs={12} md={6} lg={4} item key={index}>
+       <Card sx={{ width: "100%" }}>
+        <CardMedia
+         component="img"
+         alt={event.title}
+         image={event.picture || Banner}
+         sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
+        />
+        <CardContent>
+         <Typography gutterBottom variant="h5" component="div">
+          {event.title}
+         </Typography>
+         <Typography
+          variant="body2"
+          sx={{
+           color: "text.secondary",
+           display: "-webkit-box",
+           WebkitBoxOrient: "vertical",
+           overflow: "hidden",
+           WebkitLineClamp: 3,
+          }}
+         >
+          {event.description || "No description available."}
+         </Typography>
+        </CardContent>
+        <CardActions>
+         <Button
+          size="small"
+          href={event.direct_link || event.registration_link}
+          target="_blank"
+          sx={{ mr: 1 }}
+         >
+          {event.direct_link ? "Visit Here" : "Registration Link"}
+         </Button>
+         <IconButton
+          color="primary"
+          onClick={() => {
+           setSelectedEventID(event.event_id);
+           setOpenEventModal(true);
+          }}
+         >
+          <Edit sx={{ fontSize: "1.1rem" }} />
+         </IconButton>
+         <IconButton
+          color="error"
+          onClick={() =>
+           setOpenEventDelete({
+            flag: true,
+            event_id: event.event_id,
+            event_name: event.title,
+           })
+          }
+         >
+          <Delete sx={{ fontSize: "1.1rem" }} />
+         </IconButton>
+        </CardActions>
+       </Card>
+      </Grid>
+     ))}
    </Grid>
   </>
  );

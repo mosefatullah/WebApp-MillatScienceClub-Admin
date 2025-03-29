@@ -33,8 +33,8 @@ async function through(method, url, body, success, error) {
   });
 }
 
-export const api = "http://localhost:3000/api/v1";
-export const uploadHost = "http://localhost:3000";
+export const api = "https://api.mscbd.org/api/v1";
+export const uploadHost = "https://api.mscbd.org";
 
 export const login = ({ email, password }, success, error) => {
  through("POST", api + "/auth/login", { email, password }, success, error);
