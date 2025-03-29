@@ -99,7 +99,26 @@ export default function Events() {
     </Box>
    </Modal>
 
-   <h1 style={{ marginTop: "10px" }}>Events</h1>
+   <div
+    style={{
+     display: "flex",
+     justifyContent: "space-between",
+     alignItems: "center",
+    }}
+   >
+    <h1>Events</h1>
+    <div>
+     <Button
+      variant="contained"
+      onClick={() => {
+       setOpenEventModal(true);
+       setSelectedEventID(null);
+      }}
+     >
+      Add Event
+     </Button>
+    </div>
+   </div>
 
    <Grid2 container spacing={4}>
     {events.map((event, index) => (

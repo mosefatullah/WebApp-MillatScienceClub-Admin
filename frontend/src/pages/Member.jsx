@@ -6,7 +6,6 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { api } from "../utils/data";
 import { Box } from "@mui/material";
 import Modal from "@mui/material/Modal";
@@ -112,7 +111,26 @@ export default function Member() {
     </Box>
    </Modal>
 
-   <h1 style={{ marginTop: "10px" }}>Members</h1>
+   <div
+    style={{
+     display: "flex",
+     justifyContent: "space-between",
+     alignItems: "center",
+    }}
+   >
+    <h1>Members</h1>
+    <div>
+     <Button
+      variant="contained"
+      onClick={() => {
+        alert("Add Member button clicked!");
+      }}
+     >
+      Add Member 
+     </Button>
+    </div>
+   </div>
+
    <List
     style={{
      width: "100%",
@@ -193,9 +211,6 @@ export default function Member() {
          }
         >
          <Delete />
-        </IconButton>
-        <IconButton edge="end" aria-label="comments">
-         <SettingsIcon />
         </IconButton>
        </ListItem>
       );

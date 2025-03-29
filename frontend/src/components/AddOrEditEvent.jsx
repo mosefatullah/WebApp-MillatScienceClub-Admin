@@ -61,7 +61,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        sx={{ m: 0, mt: 2, display: "block" }}
        color="text.secondary"
       >
-       Picture <span>*</span>
+       Picture
       </Typography>
       {eventData.picture ? (
        <Stack spacing={2} alignItems="center" sx={{ my: 2 }}>
@@ -137,7 +137,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
 
       <br />
       <Typography variant="p" gutterBottom color="text.secondary">
-       Description <span>*</span>
+       Description
       </Typography>
 
       <TextField
@@ -219,10 +219,13 @@ function AddOrEditEvent({ eventId, open, onClose }) {
 
       <br />
 
+      <Typography variant="p" gutterBottom color="text.secondary">
+       Event Date <span>*</span>
+      </Typography>
       <TextField
        fullWidth
        type="date"
-       label="Event Date"
+       label=""
        name="event_date"
        defaultValue={
         eventData.event_date ? eventData.event_date.split("T")[0] : ""
@@ -295,6 +298,14 @@ function AddOrEditEvent({ eventId, open, onClose }) {
      alert(e.error.message);
     }
    );
+  } else {
+   setEvent({
+    title: "",
+    description: "",
+    event_date: "",
+    direct_link: "",
+    registration_link: "",
+   });
   }
  }, [eventId]);
 
