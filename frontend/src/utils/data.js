@@ -51,3 +51,7 @@ export const getEventList = (success, error) => {
 export const getUserList = (success, error) => {
  through("GET", api + "/user/list", null, success, error);
 };
+
+export const getEventById = (id, success, error) => {
+ through("GET", api + "/event/" + id, null, success, error);
+}

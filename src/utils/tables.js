@@ -74,7 +74,7 @@ exports.Q_createEventTable = createTableWithTime(
   title VARCHAR(255) UNIQUE NOT NULL,
   picture VARCHAR(500),
   description TEXT,
-  event_date DATE NOT NULL,
+  event_date DATE NOT NULL, -- YYYY-MM-DD
   direct_link VARCHAR(500),
   registration_link VARCHAR(500)
 `

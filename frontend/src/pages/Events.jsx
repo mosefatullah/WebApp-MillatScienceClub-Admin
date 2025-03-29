@@ -11,9 +11,12 @@ import Delete from "@mui/icons-material/Delete";
 import Edit from "@mui/icons-material/ModeEdit";
 import Banner from "/android-chrome-512x512.png";
 import { Grid2, IconButton } from "@mui/material";
+import AddOrEditEvent from "../components/AddOrEditEvent";
 
 export default function Events() {
  const [events, setEvents] = useState([]);
+ const [openEventModal, setOpenEventModal] = useState(false);
+ const [selectedEventID, setSelectedEventID] = useState(null);
 
  useEffect(() => {
   fetchMembers();
@@ -32,6 +35,15 @@ export default function Events() {
 
  return (
   <>
+   <AddOrEditEvent
+    eventId={selectedEventID}
+    open={openEventModal}
+    onClose={() => {
+     setOpenEventModal(false);
+     setSelectedEventID(null);
+    }}
+   />
+
    <h1 style={{ marginTop: "10px" }}>Events</h1>
 
    <Grid2 container spacing={2}>
@@ -69,7 +81,13 @@ export default function Events() {
        >
         {event.direct_link ? "Visit Here" : "Registration Link"}
        </Button>
-       <IconButton color="primary" onClick={() => {}}>
+       <IconButton
+        color="primary"
+        onClick={() => {
+         setSelectedEventID(event.event_id);
+         setOpenEventModal(true);
+        }}
+       >
         <Edit sx={{ fontSize: "1.1rem" }} />
        </IconButton>
        <IconButton color="error" onClick={() => {}}>

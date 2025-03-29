@@ -67,9 +67,27 @@ const createEvent = async (req, res) => {
  }
 };
 
+const getEventById = async (req, res) => {
+ const { id } = req.params;
+ try {
+  const result = await postgresql.query(
+   `SELECT * FROM events WHERE event_id = $1`,
+   [id]
+  );
+  if (result.rows.length === 0)
+   return res.status(404).json({ error: { message: "Event not found" } });
+  return res.status(200).json({ data: result.rows[0] });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.get("/list", checkAuth, getEventList);
+router.get("/:id", checkAuth, getEventById);
 router.post("/create", checkAuth, createEvent);
 
 module.exports = router;
