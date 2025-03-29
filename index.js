@@ -73,6 +73,9 @@ app.use("/api/v1/user", UserController);
 app.use("/api/v1/member", MemberController);
 app.use("/api/v1/event", EventController);
 app.use("/api/v1/upload", uploadController);
+app.get("/sitemap.xml", (req, res) => {
+ res.sendFile(__dirname + "/sitemap.xml");
+});
 app.get("*", welcome);
 
 app.get("*", (req, res) => {
