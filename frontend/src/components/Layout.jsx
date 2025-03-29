@@ -122,31 +122,32 @@ function Layout(props) {
   <div>
    <Toolbar />
    <List>
-    {[["Administration", "/admin", <AdminPanelSettingsIcon />, true]].map(
-     (v) => (
-      <NavLink
-       role="button"
-       to={v[1]}
-       key={v[0]}
-       onClick={handleDrawerClose}
-       hidden={v[3] && userData && userData.role == "moderator"}
-      >
-       {({ isActive }) => (
-        <ListItem key={v[0]} disablePadding>
-         <ListItemButton
-          disablePadding
-          sx={{
-           backgroundColor: isActive ? "#eee" : "transparent",
-          }}
-         >
-          <ListItemIcon>{v[2]}</ListItemIcon>
-          <ListItemText primary={v[0]} />
-         </ListItemButton>
-        </ListItem>
-       )}
-      </NavLink>
-     )
-    )}
+    {[
+     ["Administration", "/admin", <AdminPanelSettingsIcon />, true],
+     ["Sitemap", "/sitemap", <AttachFileIcon />, true],
+    ].map((v) => (
+     <NavLink
+      role="button"
+      to={v[1]}
+      key={v[0]}
+      onClick={handleDrawerClose}
+      hidden={v[3] && userData && userData.role == "moderator"}
+     >
+      {({ isActive }) => (
+       <ListItem key={v[0]} disablePadding>
+        <ListItemButton
+         disablePadding
+         sx={{
+          backgroundColor: isActive ? "#eee" : "transparent",
+         }}
+        >
+         <ListItemIcon>{v[2]}</ListItemIcon>
+         <ListItemText primary={v[0]} />
+        </ListItemButton>
+       </ListItem>
+      )}
+     </NavLink>
+    ))}
    </List>
    <Divider />
    <List>

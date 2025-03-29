@@ -6,18 +6,28 @@ import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import Member from "./pages/Member";
 import Events from "./pages/Events";
+import Resources from "./pages/Resources";
+import Sitemap from "./pages/Sitemap";
 
 function App() {
  return (
   <>
    <BrowserRouter>
     <Routes>
-     <Route index element={<Navigate to="/admin" replace />} />
+     <Route index element={<Navigate to="/events" replace />} />
      <Route
       path="/admin"
       element={
        <L>
         <Admin />
+       </L>
+      }
+     />
+     <Route
+      path="/sitemap"
+      element={
+       <L>
+        <Sitemap />
        </L>
       }
      />
@@ -37,7 +47,14 @@ function App() {
        </L>
       }
      />
-     <Route path="/resources" element={<L></L>} />
+     <Route
+      path="/resources"
+      element={
+       <L>
+        <Resources />
+       </L>
+      }
+     />
      <Route
       path="/login"
       element={
