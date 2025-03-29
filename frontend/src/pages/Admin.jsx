@@ -3,7 +3,7 @@ import {
  Tabs,
  Tab,
  Button,
- Grid,
+ Grid2,
  TextField,
  Select,
  MenuItem,
@@ -25,7 +25,7 @@ import { useEffect, useState } from "react";
 import Delete from "@mui/icons-material/Delete";
 import PersonIcon from "@mui/icons-material/Person";
 import Group from "@mui/icons-material/Group";
-import { getUserList } from "../utils/data";
+import { addUser, deleteUser, getUserList } from "../utils/data";
 
 export default function Admin() {
  const [tabValue, setTabValue] = useState("1");
@@ -82,8 +82,17 @@ export default function Admin() {
        variant="contained"
        color="error"
        onClick={() => {
-        setOpenUserDelete({ flag: false, user: null });
-        alert("User deleted successfully!");
+        deleteUser(
+         openUserDelete.user.id,
+         () => {
+          alert("User deleted successfully!");
+          setOpenUserDelete({ flag: false, user: null });
+          window.location.reload();
+         },
+         (err) => {
+          alert("Error deleting user:", err.error.message);
+         }
+        );
        }}
       >
        Delete
@@ -127,9 +136,52 @@ export default function Admin() {
         Add User
        </Typography>
        <div style={{ display: "flex", justifyContent: "center" }}>
-        <Grid container spacing={2} alignItems="center">
+        <Grid2
+         container
+         spacing={2}
+         alignItems="center"
+         component="form"
+         onSubmit={(e) => {
+          e.preventDefault();
+          const email = document.getElementById("addEmail");
+          const name = document.getElementById("addName");
+          const password = document.getElementById("addPassword");
+
+          if (
+           email.value &&
+           !email.value.match(
+            /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+           )
+          ) {
+           alert("Invalid email format!");
+           return;
+          }
+
+          addUser(
+           {
+            name: name.value,
+            email: email.value,
+            password: password.value,
+            role: role,
+           },
+           () => {
+            alert("User added successfully!");
+            window.location.reload();
+           },
+           (err) => {
+            const errors = [];
+            if (err.error.code === "MISSING_FIELDS") {
+             errors.push(...err.error.errors.map((e) => e.error));
+            } else {
+             errors.push(err.error.message);
+            }
+            alert(errors.join("\n"));
+           }
+          );
+         }}
+        >
          {/* Name, Email, Password Fields */}
-         <Grid item xs={12} md={6} lg={3}>
+         <Grid2 item xs={12} md={6} lg={3}>
           <TextField
            type="text"
            label="Name"
@@ -138,10 +190,11 @@ export default function Admin() {
            id="addName"
            placeholder="Abdullah"
            fullWidth
+           required
           />
-         </Grid>
+         </Grid2>
 
-         <Grid item xs={12} md={6} lg={3}>
+         <Grid2 item xs={12} md={6} lg={3}>
           <TextField
            type="email"
            label="Email Address"
@@ -150,10 +203,11 @@ export default function Admin() {
            id="addEmail"
            placeholder="example@domain.com"
            fullWidth
+           required
           />
-         </Grid>
+         </Grid2>
 
-         <Grid item xs={12} lg={3}>
+         <Grid2 item xs={12} lg={3}>
           <TextField
            type="password"
            label="Password"
@@ -162,10 +216,11 @@ export default function Admin() {
            id="addPassword"
            placeholder="********"
            fullWidth
+           required
           />
-         </Grid>
+         </Grid2>
 
-         <Grid
+         <Grid2
           item
           lg={3}
           sx={{
@@ -174,10 +229,10 @@ export default function Admin() {
             lg: "block",
            },
           }}
-         ></Grid>
+         ></Grid2>
 
          {/* Role Select */}
-         <Grid item xs={12} md={6} lg={3}>
+         <Grid2 item xs={12} md={6} lg={3}>
           <Select
            id="role-select"
            value={role}
@@ -189,29 +244,19 @@ export default function Admin() {
            <MenuItem value={"moderator"}>Moderator</MenuItem>
            <MenuItem value={"admin"}>Admin</MenuItem>
           </Select>
-         </Grid>
+         </Grid2>
 
          {/* Add User Button */}
-         <Grid item xs={12} md={6}>
+         <Grid2 item xs={12} md={6}>
           <Button
+           type="submit"
            variant="contained"
            sx={{ padding: "0.4rem 1.6rem" }}
-           onClick={() => {
-            const email = document.getElementById("addEmail");
-            const name = document.getElementById("addName");
-            if (email.value.match(/^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$/)) {
-             alert(
-              `User added successfully: ${name.value}, ${email.value}, ${role}`
-             );
-            } else {
-             email.focus();
-            }
-           }}
           >
            Add
           </Button>
-         </Grid>
-        </Grid>
+         </Grid2>
+        </Grid2>
        </div>
 
        <Typography variant="h6" component="h2" sx={{ marginTop: "3rem" }}>

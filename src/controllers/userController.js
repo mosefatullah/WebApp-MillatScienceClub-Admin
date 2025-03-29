@@ -17,8 +17,21 @@ const getUserList = async (req, res) => {
  }
 };
 
+const deleteUser = async (req, res) => {
+ const { id } = req.params;
+ try {
+  await postgresql.query("DELETE FROM users WHERE id = $1", [id]);
+  res.status(200).json({ data: { message: "User deleted successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.get("/list", checkAuth, checkRole("admin"), getUserList);
+router.delete("/:id", checkAuth, checkRole("admin"), deleteUser);
 
 module.exports = router;

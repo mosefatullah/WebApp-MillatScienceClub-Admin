@@ -84,10 +84,25 @@ const getEventById = async (req, res) => {
  }
 };
 
+const deleteEvent = async (req, res) => {
+ const { id } = req.params;
+ try {
+  await postgresql.query("DELETE FROM events WHERE event_id = $1", [id]);
+  return res
+   .status(200)
+   .json({ data: { message: "Event deleted successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.get("/list", checkAuth, getEventList);
 router.get("/:id", checkAuth, getEventById);
 router.post("/create", checkAuth, createEvent);
+router.delete("/:id", checkAuth, deleteEvent);
 
 module.exports = router;

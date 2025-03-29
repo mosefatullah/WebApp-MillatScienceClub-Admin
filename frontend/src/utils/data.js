@@ -6,8 +6,15 @@ async function through(method, url, body, success, error) {
    "Content-Type": "application/json",
   },
  };
+ if (url.includes("upload")) {
+  bodyObj.headers = {};
+ }
  if (method === "POST" && body) {
-  bodyObj.body = JSON.stringify(body);
+  if (url.includes("upload")) {
+   bodyObj.body = body;
+  } else if (typeof body === "object") {
+   bodyObj.body = JSON.stringify(body);
+  }
  }
  return await fetch(url, bodyObj)
   .then((res) => res.json())
@@ -27,6 +34,7 @@ async function through(method, url, body, success, error) {
 }
 
 export const api = "http://localhost:3000/api/v1";
+export const uploadHost = "http://localhost:3000";
 
 export const login = ({ email, password }, success, error) => {
  through("POST", api + "/auth/login", { email, password }, success, error);
@@ -54,4 +62,47 @@ export const getUserList = (success, error) => {
 
 export const getEventById = (id, success, error) => {
  through("GET", api + "/event/" + id, null, success, error);
-}
+};
+
+export const addUser = (user, success, error) => {
+ through("POST", api + "/auth/signup", user, success, error);
+};
+
+export const addEvent = (event, success, error) => {
+ through("POST", api + "/event/create", event, success, error);
+};
+
+export const deleteUser = (id, success, error) => {
+ through("DELETE", api + "/user/" + id, null, success, error);
+};
+
+export const deleteEvent = (id, success, error) => {
+ through("DELETE", api + "/event/" + id, null, success, error);
+};
+
+export const deleteMember = (id, success, error) => {
+ through("DELETE", api + "/member/" + id, null, success, error);
+};
+
+export const getResourceList = (success, error) => {
+ through("GET", api + "/resource/list", null, success, error);
+};
+
+export const addResource = (resource, success, error) => {
+ through("POST", api + "/resource/create", resource, success, error);
+};
+
+export const deleteResource = (id, success, error) => {
+ through("DELETE", api + "/resource/" + id, null, success, error);
+};
+
+export const uploadImage = (formData, success, error) => {
+ through(
+  "POST",
+  api + "/upload/image/?host=" + uploadHost,
+  formData,
+  success,
+  error
+  // { "Content-Type": "multipart/form-data" }
+ );
+};

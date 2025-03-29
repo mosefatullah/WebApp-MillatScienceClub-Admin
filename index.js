@@ -9,6 +9,7 @@ const AuthController = require("./src/controllers/authController");
 const UserController = require("./src/controllers/userController");
 const MemberController = require("./src/controllers/memberController");
 const EventController = require("./src/controllers/eventController");
+const ResourceController = require("./src/controllers/resourceController");
 const uploadController = require("./src/controllers/uploadController");
 
 const {
@@ -17,6 +18,7 @@ const {
  Q_createMemberTable,
  Q_createEventTable,
  Q_functionUpdateTimestamp,
+ Q_createResourcesTable,
 } = require("./src/utils/tables");
 const { postgresql } = require("./src/utils/config");
 
@@ -52,6 +54,7 @@ try {
   postgresql.query(Q_createSessionTable),
   postgresql.query(Q_createMemberTable),
   postgresql.query(Q_createEventTable),
+  postgresql.query(Q_createResourcesTable),
  ]);
 } catch (err) {
  console.error("Error creating table", err.stack);
@@ -68,10 +71,12 @@ const welcome = (req, res) => {
   version: "1.0.0",
  });
 };
+app.use("/uploads", express.static(__dirname + "/public/uploads"));
 app.use("/api/v1/auth", AuthController);
 app.use("/api/v1/user", UserController);
 app.use("/api/v1/member", MemberController);
 app.use("/api/v1/event", EventController);
+app.use("/api/v1/resource", ResourceController);
 app.use("/api/v1/upload", uploadController);
 app.get("/sitemap.xml", (req, res) => {
  res.sendFile(__dirname + "/sitemap.xml");

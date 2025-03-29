@@ -6,7 +6,7 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
-import { api } from "../utils/data";
+import { api, deleteMember } from "../utils/data";
 import { Box } from "@mui/material";
 import Modal from "@mui/material/Modal";
 import Typography from "@mui/material/Typography";
@@ -85,12 +85,21 @@ export default function Member() {
        variant="contained"
        color="error"
        onClick={() => {
-        setOpenMemberDelete({
-         flag: false,
-         member_id: null,
-         member_name: null,
-        });
-        alert("Member deleted successfully!");
+        deleteMember(
+         openMemberDelete.member_id,
+         () => {
+          alert("Member deleted successfully!");
+          setOpenMemberDelete({
+           flag: false,
+           member_id: null,
+           member_name: null,
+          });
+          window.location.reload();
+         },
+         (err) => {
+          alert("Error deleting member:", err.error.message);
+         }
+        );
        }}
       >
        Delete
@@ -120,14 +129,9 @@ export default function Member() {
    >
     <h1>Members</h1>
     <div>
-     <Button
-      variant="contained"
-      onClick={() => {
-        alert("Add Member button clicked!");
-      }}
-     >
-      Add Member 
-     </Button>
+     <a href="https://mscbd.org/register" style={{ textDecoration: "none" }}>
+      <Button variant="contained">Add Member</Button>
+     </a>
     </div>
    </div>
 

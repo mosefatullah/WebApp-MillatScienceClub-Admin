@@ -79,3 +79,15 @@ exports.Q_createEventTable = createTableWithTime(
   registration_link VARCHAR(500)
 `
 );
+
+exports.Q_createResourcesTable = createTableWithTime(
+ "resources",
+ `
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  file_url VARCHAR(500),
+  thumbnail_url VARCHAR(500),
+  tags TEXT[]
+`
+);

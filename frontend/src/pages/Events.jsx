@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getEventList } from "../utils/data";
+import { deleteEvent, getEventList } from "../utils/data";
 import Card from "@mui/material/Card";
 import CardActions from "@mui/material/CardActions";
 import CardContent from "@mui/material/CardContent";
@@ -81,8 +81,17 @@ export default function Events() {
        variant="contained"
        color="error"
        onClick={() => {
-        setOpenEventDelete({ flag: false, event_id: null, event_name: null });
-        alert("Event deleted successfully!");
+        deleteEvent(
+         openEventDelete.event_id,
+         () => {
+          alert("Event deleted successfully!");
+          setOpenEventDelete({ flag: false, event_id: null, event_name: null });
+          window.location.reload();
+         },
+         (err) => {
+          alert("Error deleting event:", err.error.message);
+         }
+        );
        }}
       >
        Delete

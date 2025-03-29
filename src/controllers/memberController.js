@@ -141,11 +141,9 @@ const registerMember = async (req, res) => {
 
  const emailRegistered = await isEmailRegistered(email);
  if (emailRegistered) {
-  return res
-   .status(400)
-   .json({
-    error: { message: "This email is already registered.", code: "ERROR" },
-   });
+  return res.status(400).json({
+   error: { message: "This email is already registered.", code: "ERROR" },
+  });
  } else {
   const member_id = await generateMemberId(res);
 
@@ -193,9 +191,26 @@ const getMemberList = async (req, res) => {
  }
 };
 
+const deleteMember = async (req, res) => {
+ const { memberId } = req.params;
+ try {
+  await postgresql.query("DELETE FROM members WHERE member_id = $1", [
+   memberId,
+  ]);
+  return res
+   .status(200)
+   .json({ data: { message: "Member deleted successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.post("/register", registerMember);
 router.get("/list", checkAuth, getMemberList);
+router.delete("/:memberId", checkAuth, deleteMember);
 
 module.exports = router;

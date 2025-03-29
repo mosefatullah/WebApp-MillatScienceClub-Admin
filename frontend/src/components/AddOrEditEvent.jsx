@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getEventById } from "../utils/data";
+import { addEvent, getEventById, uploadImage } from "../utils/data";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -13,38 +13,129 @@ import {
  CardMedia,
  Stack,
  Divider,
+ CircularProgress,
 } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ReactMarkdown from "react-markdown";
-import MarkdownGuide from "/markdownGuide.md?url";
 
 function AddOrEditEvent({ eventId, open, onClose }) {
  const [event, setEvent] = useState(null);
  const [originalEvent, setOriginalEvent] = useState(null);
  const [disabledSubmit, setDisabledSubmit] = useState(false);
  const [openEvent, setOpenEvent] = useState(false);
+ const [isLoading, setIsLoading] = useState(false);
+ const [preUploadImage, setPreUploadImage] = useState(null);
+ const [preUploadImageObj, setPreUploadImageObj] = useState(null);
 
  const handleClose = () => {
   setOpenEvent(false);
+  setEvent(null);
+  setOriginalEvent(null);
+  setDisabledSubmit(false);
+  setPreUploadImage(null);
+  setPreUploadImageObj(null);
+  setIsLoading(false);
   onClose();
  };
+
  const handleSubmit = (e) => {
   e.preventDefault();
-  const formData = new FormData(e.target);
-  const data = Object.fromEntries(formData.entries());
-  console.log(data);
-  // Add your submit logic here, e.g., send data to the server
-  // handleClose();
+  setIsLoading(true);
+
+  if (!event.direct_link && !event.registration_link) {
+   alert("Either direct link or registration link is required");
+   return;
+  }
+
+  const fn = (pic) => {
+   addEvent(
+    {
+     title: event.title,
+     picture: pic || event.picture || null,
+     description: event.description || null,
+     event_date: event.event_date,
+     direct_link: event.direct_link || null,
+     registration_link: event.registration_link || null,
+    },
+    () => {
+     alert("Event added successfully");
+     setIsLoading(false);
+     handleClose();
+     window.location.reload();
+    },
+    (e) => {
+     const errors = [];
+     if (e.error.code === "MISSING_FIELDS") {
+      e.error.errors.forEach((error) => {
+       errors.push(error.error);
+      });
+     } else {
+      errors.push(e.error.message);
+     }
+     setIsLoading(false);
+     alert(errors.join("\n"));
+    }
+   );
+  };
+
+  /* first upload the image to the server and get the URL, then add the event */
+  if (eventId) {
+   if (preUploadImageObj) {
+    let formData = new FormData();
+    formData.append("image", preUploadImageObj);
+    uploadImage(
+     formData,
+     (res) => {
+      if (res.data.url) {
+       setPreUploadImage(null);
+       setPreUploadImageObj(null);
+       setEvent((prev) => ({ ...prev, picture: res.data.url }));
+       fn(res.data.url);
+      }
+     },
+     (e) => {
+      alert(e.error.message);
+      setIsLoading(false);
+      return;
+     }
+    );
+   } else {
+    fn();
+   }
+  } else {
+   if (preUploadImageObj) {
+    let formData = new FormData();
+    formData.append("image", preUploadImageObj);
+    uploadImage(
+     formData,
+     (res) => {
+      if (res.data) {
+       setPreUploadImageObj(null);
+       setPreUploadImageObj(null);
+       setEvent((prev) => ({ ...prev, picture: res.data.url }));
+       fn(res.data.url);
+      }
+     },
+     (e) => {
+      alert(e.error.message);
+      setIsLoading(false);
+      return;
+     }
+    );
+   } else {
+    fn();
+   }
+  }
  };
 
  const CommonForm = ({ eventData }) => {
   return (
    <div style={{ maxWidth: 600, mx: "auto" }}>
-    <CardContent>
-     <Box component="form" onSubmit={handleSubmit} noValidate>
+    <CardContent component="form" onSubmit={handleSubmit}>
+     <Box>
       <TextField
        fullWidth
        label="Title"
@@ -63,11 +154,11 @@ function AddOrEditEvent({ eventId, open, onClose }) {
       >
        Picture
       </Typography>
-      {eventData.picture ? (
+      {eventData.picture || preUploadImage ? (
        <Stack spacing={2} alignItems="center" sx={{ my: 2 }}>
         <CardMedia
          component="img"
-         image={eventData.picture}
+         image={preUploadImage || eventData.picture}
          alt="Event"
          sx={{
           borderRadius: 2,
@@ -88,9 +179,12 @@ function AddOrEditEvent({ eventId, open, onClose }) {
            onChange={(e) => {
             const file = e.target.files[0];
             if (file) {
+             setEvent((prev) => ({ ...prev, picture: "_" }));
+             setPreUploadImageObj(file);
+
              const reader = new FileReader();
              reader.onloadend = () => {
-              setEvent((prev) => ({ ...prev, picture: reader.result }));
+              setPreUploadImage(reader.result);
              };
              reader.readAsDataURL(file);
             }
@@ -101,7 +195,9 @@ function AddOrEditEvent({ eventId, open, onClose }) {
           variant="outlined"
           color="error"
           onClick={() => {
-           setEvent((prev) => ({ ...prev, picture: null }));
+           setEvent((prev) => ({ ...prev, picture: originalEvent.picture }));
+           setPreUploadImage(null);
+           setPreUploadImageObj(null);
           }}
          >
           Remove
@@ -119,9 +215,12 @@ function AddOrEditEvent({ eventId, open, onClose }) {
          onChange={(e) => {
           const file = e.target.files[0];
           if (file) {
+           setEvent((prev) => ({ ...prev, picture: "_" }));
+           setPreUploadImageObj(file);
+
            const reader = new FileReader();
            reader.onloadend = () => {
-            setEvent((prev) => ({ ...prev, picture: reader.result }));
+            setPreUploadImage(reader.result);
            };
            reader.readAsDataURL(file);
           }
@@ -275,6 +374,17 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        margin="normal"
       />
      </Box>
+
+     <Button
+      style={{
+       visibility: "hidden",
+      }}
+      id="theSubmitButton"
+      type="submit"
+      disabled={eventId ? disabledSubmit : false}
+     >
+      HIDDEN
+     </Button>
     </CardContent>
    </div>
   );
@@ -388,7 +498,21 @@ function AddOrEditEvent({ eventId, open, onClose }) {
      {eventId ? "Edit Event" : "Add Event"}
     </DialogTitle>
     <DialogContent dividers>
-     <CommonForm eventData={event || {}} />
+     {!isLoading ? (
+      <CommonForm eventData={event || {}} />
+     ) : (
+      <div
+       style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        minWidth: "350px",
+        height: "300px",
+       }}
+      >
+       <CircularProgress />
+      </div>
+     )}
     </DialogContent>
     <DialogActions
      sx={{
@@ -399,7 +523,9 @@ function AddOrEditEvent({ eventId, open, onClose }) {
       Cancel
      </Button>
      <Button
-      onClick={handleSubmit}
+      onClick={() => {
+       document.getElementById("theSubmitButton").click();
+      }}
       disabled={disabledSubmit}
       variant="contained"
       color="primary"

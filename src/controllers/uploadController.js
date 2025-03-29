@@ -36,6 +36,7 @@ const m_uploadImage = multer({
 /** MAIN */
 const uploadImage = async (req, res) => {
  try {
+  const { host } = req.query;
   if (!req.file) {
    return res.status(400).json({
     error: {
@@ -48,9 +49,12 @@ const uploadImage = async (req, res) => {
   return res.status(200).json({
    data: {
     file: req.file.filename,
+    url: `${host}/uploads/images/${req.file.filename}`,
    },
   });
  } catch (error) {
+  console.log(error);
+
   return res.status(commonCode).json({
    error: {
     message: commonError,
