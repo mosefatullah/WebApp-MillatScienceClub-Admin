@@ -73,9 +73,27 @@ const addResource = async (req, res) => {
  }
 };
 
+const getResourceById = async (req, res) => {
+ const { id } = req.params;
+ try {
+  const result = await postgresql.query(
+   `SELECT * FROM resources WHERE id = $1`,
+   [id]
+  );
+  if (result.rows.length === 0)
+   return res.status(404).json({ error: { message: "Resource not found" } });
+  return res.status(200).json({ data: result.rows[0] });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
-router.get("/list", checkAuth, getResourceList);
+router.get("/list", getResourceList);
+router.get("/:id", getResourceById);
 router.delete("/:id", checkAuth, deleteResource);
 router.post("/create", checkAuth, addResource);
 

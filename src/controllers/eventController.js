@@ -152,8 +152,8 @@ const updateEvent = async (req, res) => {
 
 /* ROUTES */
 
-router.get("/list", checkAuth, getEventList);
-router.get("/:id", checkAuth, getEventById);
+router.get("/list", getEventList);
+router.get("/:id", getEventById);
 router.post("/create", checkAuth, createEvent);
 router.delete("/:id", checkAuth, deleteEvent);
 router.post("/update/:id", checkAuth, updateEvent);
