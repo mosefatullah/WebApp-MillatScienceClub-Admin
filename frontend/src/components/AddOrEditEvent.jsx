@@ -19,6 +19,7 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ReactMarkdown from "react-markdown";
+import MarkdownGuide from "/markdownGuide.md?url";
 
 function AddOrEditEvent({ eventId, open, onClose }) {
  const [event, setEvent] = useState(null);
@@ -152,7 +153,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        }
        placeholder="Event details"
        multiline
-       rows={3}
+       rows={10}
        margin="normal"
       />
 
@@ -164,32 +165,38 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        >
         <Typography component="span">Formatting guides</Typography>
        </AccordionSummary>
-       <AccordionDetails>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-         <Typography variant="body1">
-          1. <strong>Bold</strong>: Wrap text with <code>**</code>, e.g.,{" "}
-          <code>**bold text**</code>
-         </Typography>
-         <Typography variant="body1">
-          2. <em>Italic</em>: Wrap text with <code>*</code>, e.g.,{" "}
-          <code>*italic text*</code>
-         </Typography>
-         <Typography variant="body1">
-          3. <u>Underline</u>: Wrap text with <code>__</code>, e.g.,{" "}
-          <code>__underlined text__</code>
-         </Typography>
-         <Typography variant="body1">
-          4. <code>Code</code>: Wrap text with <code>`</code>, e.g.,{" "}
-          <code>`code block`</code>
-         </Typography>
-         <Typography variant="body1">
-          5. <a href="#" style={{ textDecoration: "underline" }}>
-           Link
-          </a>
-          : Use <code>[text](URL)</code>, e.g.,{" "}
-          <code>[Google](https://www.google.com)</code>
-         </Typography>
-        </div>
+       <AccordionDetails sx={{ overflowX: "auto" }}>
+        <h3 style={{ margin: 0 }}>Heading</h3>
+        <pre># H1</pre>
+        <pre>## H2</pre>
+        <pre>### H3</pre>
+
+        <h3>Bold</h3>
+        <pre>**bold text**</pre>
+
+        <h3>Italic</h3>
+        <pre>*italicized text*</pre>
+
+        <h3>Ordered List</h3>
+        <pre>1. First item</pre>
+        <pre>2. Second item</pre>
+        <pre>3. Third item</pre>
+
+        <h3>Unordered List</h3>
+        <pre>- First item</pre>
+        <pre>- Second item</pre>
+        <pre>- Third item</pre>
+
+        <h3>Horizontal Rule</h3>
+        <pre>---</pre>
+
+        <h3>Link</h3>
+        <pre>[Markdown Guide](https://www.markdownguide.org)</pre>
+
+        <h3>Image</h3>
+        <pre>
+         ![alt text](https://www.markdownguide.org/assets/images/tux.png)
+        </pre>
        </AccordionDetails>
       </Accordion>
 
@@ -198,14 +205,15 @@ function AddOrEditEvent({ eventId, open, onClose }) {
         sx={{
          border: "1px solid #ccc",
          padding: "10px",
-         minHeight: "150px",
          backgroundColor: "#f9f9f9",
         }}
        >
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Preview
+        <Typography variant="body2" color="text.secondary">
+         Preview
         </Typography>
-        <ReactMarkdown>{eventData.description}</ReactMarkdown>
+        <div style={{ overflowY: "auto", maxHeight: "300px" }}>
+         <ReactMarkdown>{eventData.description}</ReactMarkdown>
+        </div>
        </Box>
       </div>
 

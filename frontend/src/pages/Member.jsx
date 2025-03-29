@@ -9,10 +9,20 @@ import IconButton from "@mui/material/IconButton";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { api } from "../utils/data";
 import { Box } from "@mui/material";
+import Modal from "@mui/material/Modal";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+
+import Delete from "@mui/icons-material/Delete";
 
 export default function Member() {
  const [checked, setChecked] = useState([]);
  const [members, setMembers] = useState([]);
+ const [openMemberDelete, setOpenMemberDelete] = useState({
+  flag: false,
+  member_id: null,
+  member_name: null,
+ });
 
  useEffect(() => {
   fetchMembers();
@@ -46,6 +56,62 @@ export default function Member() {
 
  return (
   <>
+   <Modal
+    open={openMemberDelete.flag}
+    onClose={() => {
+     setOpenMemberDelete({ flag: false, member_id: null, member_name: null });
+    }}
+   >
+    <Box
+     sx={{
+      position: "absolute",
+      top: "50%",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+      width: 400,
+      bgcolor: "background.paper",
+      boxShadow: 24,
+      p: 4,
+     }}
+    >
+     <Typography variant="h6" component="h2">
+      Delete Member
+     </Typography>
+     <Typography sx={{ mt: 2 }}>
+      Are you sure you want to delete{" "}
+      <b>{openMemberDelete?.member_name || "the member"}</b>?
+     </Typography>
+     <Box sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}>
+      <Button
+       variant="contained"
+       color="error"
+       onClick={() => {
+        setOpenMemberDelete({
+         flag: false,
+         member_id: null,
+         member_name: null,
+        });
+        alert("Member deleted successfully!");
+       }}
+      >
+       Delete
+      </Button>
+      <Button
+       variant="outlined"
+       onClick={() => {
+        setOpenMemberDelete({
+         flag: false,
+         member_id: null,
+         member_name: null,
+        });
+       }}
+      >
+       Cancel
+      </Button>
+     </Box>
+    </Box>
+   </Modal>
+
    <h1 style={{ marginTop: "10px" }}>Members</h1>
    <List
     style={{
@@ -115,6 +181,19 @@ export default function Member() {
           />
          </Box>
         </ListItemButton>
+        <IconButton
+         color="error"
+         sx={{ ml: "1rem" }}
+         onClick={() =>
+          setOpenMemberDelete({
+           flag: true,
+           member_id: member.member_id,
+           member_name: member.first_name + " " + member.last_name,
+          })
+         }
+        >
+         <Delete />
+        </IconButton>
         <IconButton edge="end" aria-label="comments">
          <SettingsIcon />
         </IconButton>

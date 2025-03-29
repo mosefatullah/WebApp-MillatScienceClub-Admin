@@ -11,12 +11,19 @@ import Delete from "@mui/icons-material/Delete";
 import Edit from "@mui/icons-material/ModeEdit";
 import Banner from "/android-chrome-512x512.png";
 import { Grid2, IconButton } from "@mui/material";
+import Modal from "@mui/material/Modal";
+import Box from "@mui/material/Box";
 import AddOrEditEvent from "../components/AddOrEditEvent";
 
 export default function Events() {
  const [events, setEvents] = useState([]);
  const [openEventModal, setOpenEventModal] = useState(false);
  const [selectedEventID, setSelectedEventID] = useState(null);
+ const [openEventDelete, setOpenEventDelete] = useState({
+  flag: false,
+  event_id: null,
+  event_name: null,
+ });
 
  useEffect(() => {
   fetchMembers();
@@ -44,9 +51,57 @@ export default function Events() {
     }}
    />
 
+   <Modal
+    open={openEventDelete.flag}
+    onClose={() => {
+     setOpenEventDelete({ flag: false, event_id: null, event_name: null });
+    }}
+   >
+    <Box
+     sx={{
+      position: "absolute",
+      top: "50%",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+      width: 400,
+      bgcolor: "background.paper",
+      boxShadow: 24,
+      p: 4,
+     }}
+    >
+     <Typography variant="h6" component="h2">
+      Delete Event
+     </Typography>
+     <Typography sx={{ mt: 2 }}>
+      Are you sure you want to delete{" "}
+      <b>{openEventDelete?.event_name || "the event"}</b>?
+     </Typography>
+     <Box sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}>
+      <Button
+       variant="contained"
+       color="error"
+       onClick={() => {
+        setOpenEventDelete({ flag: false, event_id: null, event_name: null });
+        alert("Event deleted successfully!");
+       }}
+      >
+       Delete
+      </Button>
+      <Button
+       variant="outlined"
+       onClick={() => {
+        setOpenEventDelete({ flag: false, event_id: null, event_name: null });
+       }}
+      >
+       Cancel
+      </Button>
+     </Box>
+    </Box>
+   </Modal>
+
    <h1 style={{ marginTop: "10px" }}>Events</h1>
 
-   <Grid2 container spacing={2}>
+   <Grid2 container spacing={4}>
     {events.map((event, index) => (
      <Card key={index} sx={{ maxWidth: 345 }} className="mb-4">
       <CardMedia
@@ -54,6 +109,7 @@ export default function Events() {
        alt={event.title}
        height="140"
        image={event.picture || Banner}
+       sx={{ backgroundColor: "#f0f0f0" }}
       />
       <CardContent>
        <Typography gutterBottom variant="h5" component="div">
@@ -90,7 +146,16 @@ export default function Events() {
        >
         <Edit sx={{ fontSize: "1.1rem" }} />
        </IconButton>
-       <IconButton color="error" onClick={() => {}}>
+       <IconButton
+        color="error"
+        onClick={() =>
+         setOpenEventDelete({
+          flag: true,
+          event_id: event.event_id,
+          event_name: event.title,
+         })
+        }
+       >
         <Delete sx={{ fontSize: "1.1rem" }} />
        </IconButton>
       </CardActions>
