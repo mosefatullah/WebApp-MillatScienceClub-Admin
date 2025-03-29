@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import Delete from "@mui/icons-material/Delete";
 import Edit from "@mui/icons-material/ModeEdit";
 import Banner from "/android-chrome-512x512.png";
-import { Grid2, IconButton } from "@mui/material";
+import { Grid, IconButton } from "@mui/material";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
 import AddOrEditEvent from "../components/AddOrEditEvent";
@@ -84,7 +84,6 @@ export default function Events() {
         deleteEvent(
          openEventDelete.event_id,
          () => {
-          alert("Event deleted successfully!");
           setOpenEventDelete({ flag: false, event_id: null, event_name: null });
           window.location.reload();
          },
@@ -129,67 +128,68 @@ export default function Events() {
     </div>
    </div>
 
-   <Grid2 container spacing={4}>
+   <Grid container gap={3}>
     {events.map((event, index) => (
-     <Card key={index} sx={{ maxWidth: 345 }} className="mb-4">
-      <CardMedia
-       component="img"
-       alt={event.title}
-       height="140"
-       image={event.picture || Banner}
-       sx={{ backgroundColor: "#f0f0f0" }}
-      />
-      <CardContent>
-       <Typography gutterBottom variant="h5" component="div">
-        {event.title}
-       </Typography>
-       <Typography
-        variant="body2"
-        sx={{
-         color: "text.secondary",
-         display: "-webkit-box",
-         WebkitBoxOrient: "vertical",
-         overflow: "hidden",
-         WebkitLineClamp: 3,
-        }}
-       >
-        {event.description || "No description available."}
-       </Typography>
-      </CardContent>
-      <CardActions>
-       <Button
-        size="small"
-        href={event.direct_link || event.registration_link}
-        target="_blank"
-        sx={{ mr: 1 }}
-       >
-        {event.direct_link ? "Visit Here" : "Registration Link"}
-       </Button>
-       <IconButton
-        color="primary"
-        onClick={() => {
-         setSelectedEventID(event.event_id);
-         setOpenEventModal(true);
-        }}
-       >
-        <Edit sx={{ fontSize: "1.1rem" }} />
-       </IconButton>
-       <IconButton
-        color="error"
-        onClick={() =>
-         setOpenEventDelete({
-          flag: true,
-          event_id: event.event_id,
-          event_name: event.title,
-         })
-        }
-       >
-        <Delete sx={{ fontSize: "1.1rem" }} />
-       </IconButton>
-      </CardActions>
-     </Card>
+     <Grid xs={12} md={6} lg={4} item key={index}>
+      <Card sx={{ width: "100%" }}>
+       <CardMedia
+        component="img"
+        alt={event.title}
+        image={event.picture || Banner}
+        sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
+       />
+       <CardContent>
+        <Typography gutterBottom variant="h5" component="div">
+         {event.title}
+        </Typography>
+        <Typography
+         variant="body2"
+         sx={{
+          color: "text.secondary",
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+          WebkitLineClamp: 3,
+         }}
+        >
+         {event.description || "No description available."}
+        </Typography>
+       </CardContent>
+       <CardActions>
+        <Button
+         size="small"
+         href={event.direct_link || event.registration_link}
+         target="_blank"
+         sx={{ mr: 1 }}
+        >
+         {event.direct_link ? "Visit Here" : "Registration Link"}
+        </Button>
+        <IconButton
+         color="primary"
+         onClick={() => {
+          setSelectedEventID(event.event_id);
+          setOpenEventModal(true);
+         }}
+        >
+         <Edit sx={{ fontSize: "1.1rem" }} />
+        </IconButton>
+        <IconButton
+         color="error"
+         onClick={() =>
+          setOpenEventDelete({
+           flag: true,
+           event_id: event.event_id,
+           event_name: event.title,
+          })
+         }
+        >
+         <Delete sx={{ fontSize: "1.1rem" }} />
+        </IconButton>
+       </CardActions>
+      </Card>
+     </Grid>
     ))}
-   </Grid2>
+   </Grid>
   </>
  );
 }

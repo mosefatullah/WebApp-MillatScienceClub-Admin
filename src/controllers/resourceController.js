@@ -31,13 +31,13 @@ const deleteResource = async (req, res) => {
 
 const addResource = async (req, res) => {
  try {
-  const { title, description, file_url, thumbnail_url, tags } = req.body;
+  const { title, description, url, thumbnail_url, tags } = req.body;
   const errors = [];
 
   if (!title) errors.push({ field: "title", error: "Title field is required" });
-  if (!file_url && !thumbnail_url && !description)
+  if (!url && !thumbnail_url && !description)
    errors.push({
-    field: "file_url",
+    field: "url",
     error: "Either file URL or thumbnail URL or description is required",
    });
 
@@ -52,12 +52,12 @@ const addResource = async (req, res) => {
   }
 
   const query = `
-      INSERT INTO resources (title, description, file_url, thumbnail_url, tags)
+      INSERT INTO resources (title, description, url, thumbnail_url, tags)
       VALUES ($1, $2, $3, $4, $5) RETURNING *`;
   const values = [
    title,
    description || null,
-   file_url || null,
+   url || null,
    thumbnail_url || null,
    tags || null,
   ];
@@ -65,8 +65,8 @@ const addResource = async (req, res) => {
 
   return res.status(201).json({ data: result.rows[0] });
  } catch (error) {
-    console.log(error);
-    
+  console.log(error);
+
   return res
    .status(commonCode)
    .json({ error: { message: commonError, code: "ERROR" } });

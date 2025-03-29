@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { addEvent, getEventById, uploadImage } from "../utils/data";
+import { addEvent, getEventById, updateEvent, uploadImage } from "../utils/data";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -47,6 +47,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
 
   if (!event.direct_link && !event.registration_link) {
    alert("Either direct link or registration link is required");
+   setIsLoading(false);
    return;
   }
 
@@ -61,7 +62,6 @@ function AddOrEditEvent({ eventId, open, onClose }) {
      registration_link: event.registration_link || null,
     },
     () => {
-     alert("Event added successfully");
      setIsLoading(false);
      handleClose();
      window.location.reload();
@@ -80,6 +80,36 @@ function AddOrEditEvent({ eventId, open, onClose }) {
     }
    );
   };
+  const fn2 = (pic) => {
+    updateEvent(
+     eventId,
+     {
+      title: event.title,
+      picture: pic || event.picture || null,
+      description: event.description || null,
+      event_date: event.event_date,
+      direct_link: event.direct_link || null,
+      registration_link: event.registration_link || null,
+     },
+     () => {
+      setIsLoading(false);
+      handleClose();
+      window.location.reload();
+     },
+     (e) => {
+      const errors = [];
+      if (e.error.code === "MISSING_FIELDS") {
+       e.error.errors.forEach((error) => {
+        errors.push(error.error);
+       });
+      } else {
+       errors.push(e.error.message);
+      }
+      setIsLoading(false);
+      alert(errors.join("\n"));
+     }
+    );
+  }
 
   /* first upload the image to the server and get the URL, then add the event */
   if (eventId) {
@@ -93,7 +123,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        setPreUploadImage(null);
        setPreUploadImageObj(null);
        setEvent((prev) => ({ ...prev, picture: res.data.url }));
-       fn(res.data.url);
+       fn2(res.data.url);
       }
      },
      (e) => {
@@ -103,7 +133,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
      }
     );
    } else {
-    fn();
+    fn2();
    }
   } else {
    if (preUploadImageObj) {
@@ -526,7 +556,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
       onClick={() => {
        document.getElementById("theSubmitButton").click();
       }}
-      disabled={disabledSubmit}
+      disabled={disabledSubmit || isLoading}
       variant="contained"
       color="primary"
       type="submit"

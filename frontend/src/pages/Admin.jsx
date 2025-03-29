@@ -3,7 +3,7 @@ import {
  Tabs,
  Tab,
  Button,
- Grid2,
+ Grid,
  TextField,
  Select,
  MenuItem,
@@ -85,7 +85,6 @@ export default function Admin() {
         deleteUser(
          openUserDelete.user.id,
          () => {
-          alert("User deleted successfully!");
           setOpenUserDelete({ flag: false, user: null });
           window.location.reload();
          },
@@ -136,7 +135,7 @@ export default function Admin() {
         Add User
        </Typography>
        <div style={{ display: "flex", justifyContent: "center" }}>
-        <Grid2
+        <Grid
          container
          spacing={2}
          alignItems="center"
@@ -165,7 +164,6 @@ export default function Admin() {
             role: role,
            },
            () => {
-            alert("User added successfully!");
             window.location.reload();
            },
            (err) => {
@@ -181,7 +179,7 @@ export default function Admin() {
          }}
         >
          {/* Name, Email, Password Fields */}
-         <Grid2 item xs={12} md={6} lg={3}>
+         <Grid item xs={12} md={6} lg={3}>
           <TextField
            type="text"
            label="Name"
@@ -192,9 +190,9 @@ export default function Admin() {
            fullWidth
            required
           />
-         </Grid2>
+         </Grid>
 
-         <Grid2 item xs={12} md={6} lg={3}>
+         <Grid item xs={12} md={6} lg={3}>
           <TextField
            type="email"
            label="Email Address"
@@ -205,9 +203,9 @@ export default function Admin() {
            fullWidth
            required
           />
-         </Grid2>
+         </Grid>
 
-         <Grid2 item xs={12} lg={3}>
+         <Grid item xs={12} lg={3}>
           <TextField
            type="password"
            label="Password"
@@ -218,9 +216,9 @@ export default function Admin() {
            fullWidth
            required
           />
-         </Grid2>
+         </Grid>
 
-         <Grid2
+         <Grid
           item
           lg={3}
           sx={{
@@ -229,10 +227,10 @@ export default function Admin() {
             lg: "block",
            },
           }}
-         ></Grid2>
+         ></Grid>
 
          {/* Role Select */}
-         <Grid2 item xs={12} md={6} lg={3}>
+         <Grid item xs={12} md={6} lg={3}>
           <Select
            id="role-select"
            value={role}
@@ -244,10 +242,10 @@ export default function Admin() {
            <MenuItem value={"moderator"}>Moderator</MenuItem>
            <MenuItem value={"admin"}>Admin</MenuItem>
           </Select>
-         </Grid2>
+         </Grid>
 
          {/* Add User Button */}
-         <Grid2 item xs={12} md={6}>
+         <Grid item xs={12} md={6}>
           <Button
            type="submit"
            variant="contained"
@@ -255,8 +253,8 @@ export default function Admin() {
           >
            Add
           </Button>
-         </Grid2>
-        </Grid2>
+         </Grid>
+        </Grid>
        </div>
 
        <Typography variant="h6" component="h2" sx={{ marginTop: "3rem" }}>

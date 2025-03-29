@@ -9,9 +9,10 @@ import Typography from "@mui/material/Typography";
 
 import Delete from "@mui/icons-material/Delete";
 import Banner from "/android-chrome-512x512.png";
-import { Grid2, IconButton } from "@mui/material";
+import { Grid, IconButton } from "@mui/material";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
 import AddResource from "../components/AddResource";
 
 function Resources() {
@@ -76,7 +77,6 @@ function Resources() {
         deleteResource(
          openResourceDelete.resource_id,
          () => {
-          alert("Resource deleted successfully!");
           setOpenResourceDelete({
            flag: false,
            resource_id: null,
@@ -128,65 +128,67 @@ function Resources() {
     </div>
    </div>
 
-   <Grid2 container spacing={4}>
+   <Grid container spacing={4}>
     {resources.map((resource, index) => (
-     <Card key={index} sx={{ maxWidth: 345 }} className="mb-4">
-      <CardMedia
-       component="img"
-       alt={resource.title}
-       height="140"
-       image={resource.thumbnail_url || Banner}
-       sx={{ backgroundColor: "#f0f0f0" }}
-      />
-      <CardContent>
-       <Typography gutterBottom variant="h5" component="div">
-        {resource.title}
-       </Typography>
-       <Typography
-        variant="body2"
+     <Grid item xs={12} md={6} lg={4} key={index}>
+      <Card sx={{ width: "100%" }}>
+       <CardMedia
+        component="img"
+        alt={resource.title}
+        image={resource.thumbnail_url || Banner}
+        sx={{ backgroundColor: "#f0f0f0", aspectRatio: "16/9" }}
+       />
+       <CardContent>
+        <Typography gutterBottom variant="h5" component="div" sx={{ fontSize: "1.2rem", fontWeight: "medium" }}>
+         {resource.title}
+        </Typography>
+        <Typography
+         variant="body2"
+         sx={{
+          color: "text.secondary",
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+          WebkitLineClamp: 3,
+         }}
+        >
+         {resource.description || "No description available."}
+        </Typography>
+        {resource.tags && resource.tags.length > 0 && (
+         <Box mt={2}>
+          {resource.tags &&
+           resource.tags.length > 0 &&
+           resource.tags.map((tag, tagIndex) => (
+            <Chip key={tagIndex} label={tag} sx={{ marginRight: 1 }} />
+           ))}
+         </Box>
+        )}
+       </CardContent>
+       <CardActions
         sx={{
-         color: "text.secondary",
-         display: "-webkit-box",
-         WebkitBoxOrient: "vertical",
-         overflow: "hidden",
-         WebkitLineClamp: 3,
+         pt: 0,
         }}
        >
-        {resource.description || "No description available."}
-       </Typography>
-       {resource.tags && resource.tags.length > 0 && (
-        <Box mt={2}>
-         {resource.tags.map((tag, tagIndex) => (
-          <Chip key={tagIndex} label={tag} sx={{ marginRight: 1 }} />
-         ))}
-        </Box>
-       )}
-      </CardContent>
-      <CardActions>
-       <Button
-        size="small"
-        href={resource.file_url}
-        target="_blank"
-        sx={{ mr: 1 }}
-       >
-        {resource.file_url ? "Download File" : "No File Available"}
-       </Button>
-       <IconButton
-        color="error"
-        onClick={() =>
-         setOpenResourceDelete({
-          flag: true,
-          resource_id: resource.id,
-          resource_name: resource.title,
-         })
-        }
-       >
-        <Delete sx={{ fontSize: "1.1rem" }} />
-       </IconButton>
-      </CardActions>
-     </Card>
+        <Button size="small" href={resource.url} target="_blank" sx={{ mr: 1 }}>
+         {resource.url ? "Resource Link" : "No Link Available"}
+        </Button>
+        <IconButton
+         color="error"
+         onClick={() =>
+          setOpenResourceDelete({
+           flag: true,
+           resource_id: resource.id,
+           resource_name: resource.title,
+          })
+         }
+        >
+         <Delete sx={{ fontSize: "1.1rem" }} />
+        </IconButton>
+       </CardActions>
+      </Card>
+     </Grid>
     ))}
-   </Grid2>
+   </Grid>
   </>
  );
 }

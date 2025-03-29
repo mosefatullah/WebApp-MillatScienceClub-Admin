@@ -103,6 +103,9 @@ export const uploadImage = (formData, success, error) => {
   formData,
   success,
   error
-  // { "Content-Type": "multipart/form-data" }
  );
+};
+
+export const updateEvent = (eventId, event, success, error) => {
+ through("POST", api + "/event/update/" + eventId, event, success, error);
 };

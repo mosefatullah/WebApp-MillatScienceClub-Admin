@@ -88,7 +88,6 @@ export default function Member() {
         deleteMember(
          openMemberDelete.member_id,
          () => {
-          alert("Member deleted successfully!");
           setOpenMemberDelete({
            flag: false,
            member_id: null,

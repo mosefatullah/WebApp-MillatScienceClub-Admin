@@ -98,11 +98,64 @@ const deleteEvent = async (req, res) => {
  }
 };
 
+const updateEvent = async (req, res) => {
+ const { id } = req.params;
+ const {
+  title,
+  picture,
+  description,
+  event_date,
+  direct_link,
+  registration_link,
+ } = req.body;
+
+ const errors = [];
+
+ if (!title) errors.push({ field: "title", error: "Title field is required" });
+ if (!direct_link && !registration_link)
+  errors.push({
+   field: "direct_link",
+   error: "Either direct link or registration link is required",
+  });
+ if (!event_date)
+  errors.push({ field: "event_date", error: "Event date field is required" });
+
+ if (errors.length > 0)
+  return res.status(400).json({
+   error: {
+    message: "Missing required fields",
+    code: "MISSING_FIELDS",
+    errors,
+   },
+  });
+
+ try {
+  const result = await postgresql.query(
+   `UPDATE events SET title = $1, picture = $2, description = $3, event_date = $4, direct_link = $5, registration_link = $6 WHERE event_id = $7 RETURNING *`,
+   [
+    title,
+    picture,
+    description || null,
+    event_date,
+    direct_link || null,
+    registration_link || null,
+    id,
+   ]
+  );
+  return res.status(200).json({ data: result.rows[0] });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.get("/list", checkAuth, getEventList);
 router.get("/:id", checkAuth, getEventById);
 router.post("/create", checkAuth, createEvent);
 router.delete("/:id", checkAuth, deleteEvent);
+router.post("/update/:id", checkAuth, updateEvent);
 
 module.exports = router;
