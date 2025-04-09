@@ -150,9 +150,23 @@ const updateEvent = async (req, res) => {
  }
 };
 
+const getLatestEvent = async (req, res) => {
+ try {
+  const result = await postgresql.query(
+   `SELECT * FROM events ORDER BY event_date DESC LIMIT 1`
+  );
+  return res.status(200).json({ data: result.rows[0] });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
 /* ROUTES */
 
 router.get("/list", getEventList);
+router.get("/latest", getLatestEvent);
 router.get("/:id", getEventById);
 router.post("/create", checkAuth, createEvent);
 router.delete("/:id", checkAuth, deleteEvent);
