@@ -61,7 +61,7 @@ function Layout(props) {
     localStorage.setItem("athnctd", false);
 
     setUserData(null);
-    setAuth(false);
+    setAuth(true);
     return navigate("/login");
    }
   );

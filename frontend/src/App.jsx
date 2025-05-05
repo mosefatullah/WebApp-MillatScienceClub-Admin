@@ -8,6 +8,7 @@ import Member from "./pages/Member";
 import Events from "./pages/Events";
 import Resources from "./pages/Resources";
 import Sitemap from "./pages/Sitemap";
+import IDCard from "./pages/IDCard";
 
 function App() {
  return (
@@ -44,6 +45,14 @@ function App() {
       element={
        <L>
         <Member />
+       </L>
+      }
+     />
+     <Route
+      path="/members/id-card"
+      element={
+       <L>
+        <IDCard />
        </L>
       }
      />
