@@ -13,6 +13,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import CreditCardIcon from "@mui/icons-material/CreditCard";
 import PeopleIcon from "@mui/icons-material/People";
 import EventIcon from "@mui/icons-material/Event";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
@@ -20,6 +21,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { Avatar, CircularProgress, Container, Tooltip } from "@mui/material";
 import { checkAuth, logout } from "../utils/data";
+import PersonIcon from "@mui/icons-material/Person";
 
 const drawerWidth = 240;
 
@@ -61,7 +63,7 @@ function Layout(props) {
     localStorage.setItem("athnctd", false);
 
     setUserData(null);
-    setAuth(true);
+    setAuth(false);
     return navigate("/login");
    }
   );
@@ -122,37 +124,38 @@ function Layout(props) {
   <div>
    <Toolbar />
    <List>
-    {[
-     ["Administration", "/admin", <AdminPanelSettingsIcon />, true],
-     ["Sitemap", "/sitemap", <AttachFileIcon />, true],
-    ].map((v) => (
-     <NavLink
-      role="button"
-      to={v[1]}
-      key={v[0]}
-      onClick={handleDrawerClose}
-      hidden={v[3] && userData && userData.role == "moderator"}
-     >
-      {({ isActive }) => (
-       <ListItem key={v[0]} disablePadding>
-        <ListItemButton
-         disablePadding
-         sx={{
-          backgroundColor: isActive ? "#eee" : "transparent",
-         }}
-        >
-         <ListItemIcon>{v[2]}</ListItemIcon>
-         <ListItemText primary={v[0]} />
-        </ListItemButton>
-       </ListItem>
-      )}
-     </NavLink>
-    ))}
+    {[["Administration", "/admin", <AdminPanelSettingsIcon />, true]].map(
+     (v) => (
+      <NavLink
+       role="button"
+       to={v[1]}
+       key={v[0]}
+       onClick={handleDrawerClose}
+       hidden={v[3] && userData && userData.role == "moderator"}
+      >
+       {({ isActive }) => (
+        <ListItem key={v[0]} disablePadding>
+         <ListItemButton
+          disablePadding
+          sx={{
+           backgroundColor: isActive ? "#eee" : "transparent",
+          }}
+         >
+          <ListItemIcon>{v[2]}</ListItemIcon>
+          <ListItemText primary={v[0]} />
+         </ListItemButton>
+        </ListItem>
+       )}
+      </NavLink>
+     )
+    )}
    </List>
    <Divider />
    <List>
     {[
+     ["ID Card", "/id-card", <CreditCardIcon />],
      ["Members", "/members", <PeopleIcon />],
+     ["Roles", "/member-roles", <PersonIcon />],
      ["Events", "/events", <EventIcon />],
      ["Resources", "/resources", <AttachFileIcon />],
     ].map((v) => (

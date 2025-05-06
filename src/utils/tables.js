@@ -1,10 +1,12 @@
-function createTableWithTime(tableName, columns) {
+function createTableWithTime(tableName, columns, extra) {
  return `
     CREATE TABLE IF NOT EXISTS ${tableName} (
       ${columns},
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
+
+    ${extra || ""}
 
     -- Drop trigger if it exists
     DROP TRIGGER IF EXISTS update_${tableName}_timestamp ON ${tableName};
@@ -55,11 +57,13 @@ exports.Q_createMemberTable = createTableWithTime(
  `
   id SERIAL PRIMARY KEY,
   member_id VARCHAR(20) UNIQUE NOT NULL,
-  email VARCHAR(150) UNIQUE NOT NULL,
+  member_type VARCHAR(50) NOT NULL DEFAULT 'Member',
+  email VARCHAR(150),
+  accepted BOOLEAN DEFAULT FALSE,
   first_name VARCHAR(100) NOT NULL,
-  last_name VARCHAR(100) NOT NULL,
-  phone VARCHAR(20) NOT NULL,
-  gender VARCHAR(10) CHECK (gender IN ('male', 'female')),
+  last_name VARCHAR(100),
+  phone VARCHAR(20),
+  sex VARCHAR(6) NOT NULL CHECK (sex IN ('male', 'female')),
   education_institution VARCHAR(200) NOT NULL,
   major VARCHAR(150) NOT NULL,
   payment_reference_code VARCHAR(50) NOT NULL
@@ -89,5 +93,19 @@ exports.Q_createResourcesTable = createTableWithTime(
   url VARCHAR(500),
   thumbnail_url VARCHAR(500),
   tags TEXT[]
+`
+);
+
+/* Member Roles Table */
+exports.Q_createMemberRolesTable = createTableWithTime(
+ "member_roles",
+ `
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  description TEXT
+`,
+ `
+-- 'Member' is default role
+INSERT INTO member_roles (name, description) VALUES ('Member', 'Default') ON CONFLICT DO NOTHING;
 `
 );

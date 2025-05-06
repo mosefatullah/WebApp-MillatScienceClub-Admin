@@ -3,7 +3,7 @@ require("dotenv").config();
 const express = require("express");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
 const AuthController = require("./src/controllers/authController");
 const UserController = require("./src/controllers/userController");
@@ -19,6 +19,7 @@ const {
  Q_createEventTable,
  Q_functionUpdateTimestamp,
  Q_createResourcesTable,
+ Q_createMemberRolesTable,
 } = require("./src/utils/tables");
 const { postgresql } = require("./src/utils/config");
 
@@ -55,6 +56,7 @@ try {
   postgresql.query(Q_createMemberTable),
   postgresql.query(Q_createEventTable),
   postgresql.query(Q_createResourcesTable),
+  postgresql.query(Q_createMemberRolesTable)
  ]);
 } catch (err) {
  console.error("Error creating table", err.stack);

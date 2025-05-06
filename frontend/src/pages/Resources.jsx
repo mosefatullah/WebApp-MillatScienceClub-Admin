@@ -123,7 +123,7 @@ function Resources() {
        setOpenResourceModal(true);
       }}
      >
-      Add Event
+      Add Resource
      </Button>
     </div>
    </div>

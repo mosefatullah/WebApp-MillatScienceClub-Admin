@@ -8,26 +8,25 @@ import {
  Typography,
 } from "@mui/material";
 import html2canvas from "./../../node_modules/html2canvas/dist/html2canvas.esm";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { getMemberInfo } from "../utils/data";
 
 export default function IDCard() {
  const [loading, setLoading] = useState(null);
+ const [memberInfo, setMemberInfo] = useState({});
 
- useEffect(() => {
-  setTimeout(() => {
-   setLoading(true);
-   setTimeout(() => {
-    setLoading(false);
-   }, 2000);
-  }, 2000);
- }, []);
  return (
   <>
    <div>
-    <Typography variant="h4" gutterBottom align="center" sx={{
-        fontWeight: "bold",
-        padding: "30px 0px"
-    }}>
+    <Typography
+     variant="h4"
+     gutterBottom
+     align="center"
+     sx={{
+      fontWeight: "bold",
+      padding: "30px 0px",
+     }}
+    >
      Find ID Card
     </Typography>
 
@@ -38,7 +37,7 @@ export default function IDCard() {
       width: "100%",
       justifyContent: "center",
       gap: "1rem",
-      mb: 5
+      mb: 5,
      }}
     >
      <Grid item xs={12} sm={6} md={4}>
@@ -62,6 +61,25 @@ export default function IDCard() {
         padding: "7.5px 20px",
         display: "block",
        }}
+       onClick={() => {
+        const idText = document.getElementById("id-text").value;
+        if (idText.length < 10) {
+         alert("Please enter a valid ID number.");
+         return;
+        }
+        setLoading(true);
+        getMemberInfo(
+         idText,
+         (d) => {
+          setLoading(false);
+          setMemberInfo(d.data);
+         },
+         (err) => {
+          setLoading("error");
+          return;
+         }
+        );
+       }}
       >
        Find!
       </Button>
@@ -69,34 +87,33 @@ export default function IDCard() {
     </Grid>
    </div>
 
-   {loading == null ? (
-    <div></div>
-   ) : loading ? (
-    <div
-     style={{
-      minHeight: "50vh",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-     }}
-    >
-     <CircularProgress />
-    </div>
-   ) : (
-    <>
+   {loading !== "error" ? (
+    loading ? (
      <div
       style={{
+       minHeight: "50vh",
        display: "flex",
-       gap: "10px",
+       justifyContent: "center",
+       alignItems: "center",
       }}
      >
-      <Button
-       variant="contained"
-       color="primary"
-       onClick={() => {
-        const idCard = document.getElementById("id-card");
-        const printWindow = window.open("", "_blank");
-        printWindow.document.write(`
+      <CircularProgress />
+     </div>
+    ) : (
+     <div hidden={memberInfo?.member_id ? false : true}>
+      <div
+       style={{
+        display: "flex",
+        gap: "10px",
+       }}
+      >
+       <Button
+        variant="contained"
+        color="primary"
+        onClick={() => {
+         const idCard = document.getElementById("id-card");
+         const printWindow = window.open("", "_blank");
+         printWindow.document.write(`
     <html>
       <head>
         <title>ID Card</title>
@@ -117,168 +134,187 @@ export default function IDCard() {
       </body>
     </html>
   `);
-        printWindow.document.close();
+         printWindow.document.close();
 
-        printWindow.onload = function () {
-         printWindow.focus();
-         printWindow.print();
-         printWindow.close();
-        };
-       }}
-      >
-       Print ID Card
-      </Button>
-      <Button
-       variant="contained"
-       color="primary"
-       onClick={async () => {
-        const idCard = document.getElementById("id-card");
-        const canvas = await html2canvas(idCard);
-        const dataUrl = canvas.toDataURL("image/png");
+         printWindow.onload = function () {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.close();
+         };
+        }}
+       >
+        Print ID Card
+       </Button>
+       <Button
+        variant="contained"
+        color="primary"
+        onClick={async () => {
+         const idCard = document.getElementById("id-card");
+         const canvas = await html2canvas(idCard);
+         const dataUrl = canvas.toDataURL("image/png");
 
-        const link = document.createElement("a");
-        link.href = dataUrl;
-        link.download = "ID_Card.png";
-        link.click();
-       }}
-      >
-       Export
-      </Button>
-     </div>
-     <Box
-      sx={{
-       display: "flex",
-       justifyContent: "center",
-       padding: 2,
-       mt: 2,
-       backgroundColor: "#f0f0f0",
-       borderRadius: "8px",
-      }}
-     >
-      <div
-       id="id-card"
-       style={{
-        width: "700px",
-        height: "500px",
-        overflowX: "auto",
-        overflowY: "hidden"
+         const link = document.createElement("a");
+         link.href = dataUrl;
+         link.download = "ID_Card.png";
+         link.click();
+        }}
+       >
+        Export
+       </Button>
+      </div>
+      <Box
+       sx={{
+        display: "flex",
+        justifyContent: "center",
+        padding: 2,
+        mt: 2,
+        backgroundColor: "#f0f0f0",
+        borderRadius: "8px",
        }}
       >
        <div
+        id="id-card"
         style={{
          width: "700px",
-         height: "100%",
-         position: "relative",
-         fontFamily: '"myriad-pro-condensed", sans-serif',
+         height: "500px",
+         overflowX: "auto",
+         overflowY: "hidden",
         }}
        >
-        <img
-         src="/images/MSC Card.png"
-         alt="ID Card Background"
+        <div
          style={{
           width: "700px",
           height: "100%",
-          objectFit: "contain",
-          userSelect: "none"
-         }}
-        />
-
-        <div
-         style={{
-          position: "absolute",
-          width: "260px",
-          height: "75px",
-          top: "27%",
-          left: "57%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
+          position: "relative",
+          fontFamily: '"myriad-pro-condensed", sans-serif',
          }}
         >
-         <h1
+         <img
+          src="/images/MSC Card.png"
+          alt="ID Card Background"
           style={{
-           color: "green",
-           fontSize: "30px",
-           fontWeight: "bold",
-           textTransform: "uppercase",
-           lineHeight: 1,
-           padding: 0,
-           margin: 0,
-           textAlign: "center",
+           width: "700px",
+           height: "100%",
+           objectFit: "contain",
+           userSelect: "none",
+          }}
+         />
+
+         <div
+          style={{
+           position: "absolute",
+           width: "260px",
+           height: "75px",
+           top: "27%",
+           left: "57%",
+           display: "flex",
+           justifyContent: "center",
+           alignItems: "center",
           }}
          >
-          Member
-         </h1>
+          <h1
+           style={{
+            color: "green",
+            fontSize: memberInfo.member_type
+             ? memberInfo.member_type.length > 10
+               ? "30px"
+               : "40px"
+             : "40px",
+            fontWeight: "bold",
+            textTransform: "uppercase",
+            lineHeight: 1,
+            padding: 0,
+            margin: 0,
+            textAlign: "center",
+           }}
+          >
+           {memberInfo?.member_type || "Member"}
+          </h1>
+         </div>
+
+         <p
+          style={{
+           position: "absolute",
+           top: "61.56%",
+           left: "70%",
+           color: "#000",
+           fontSize: "18.5px",
+           fontWeight: "bold",
+           textTransform: "uppercase",
+           whiteSpace: "nowrap",
+           lineHeight: 1,
+          }}
+         >
+          {/** Max char: 20 */}
+          {memberInfo?.first_name} {memberInfo?.last_name}
+         </p>
+
+         <p
+          style={{
+           position: "absolute",
+           top: "66.55%",
+           left: "70%",
+           color: "#000",
+           fontSize: "20px",
+           fontWeight: "bold",
+           textTransform: "uppercase",
+           whiteSpace: "nowrap",
+           lineHeight: 1,
+          }}
+         >
+          {memberInfo?.member_id}
+         </p>
+
+         <p
+          style={{
+           position: "absolute",
+           top: "72%",
+           left: "76%",
+           color: "#000",
+           fontSize: "20px",
+           fontWeight: "bold",
+           textTransform: "uppercase",
+           whiteSpace: "nowrap",
+           lineHeight: 1,
+          }}
+         >
+          {memberInfo?.created_at &&
+           new Date(memberInfo?.created_at).getFullYear()}
+         </p>
+
+         <p
+          style={{
+           position: "absolute",
+           top: "77.5%",
+           left: "71%",
+           color: "#000",
+           fontSize: "20px",
+           fontWeight: "bold",
+           textTransform: "uppercase",
+           whiteSpace: "nowrap",
+           lineHeight: 1,
+          }}
+         >
+          {memberInfo?.phone}
+         </p>
         </div>
-
-        <p
-         style={{
-          position: "absolute",
-          top: "61.56%",
-          left: "70%",
-          color: "#000",
-          fontSize: "18.5px",
-          fontWeight: "bold",
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          lineHeight: 1,
-         }}
-        >
-         {/** Max char: 20 */}
-         Mohammad Sefatullah
-        </p>
-
-        <p
-         style={{
-          position: "absolute",
-          top: "66.55%",
-          left: "70%",
-          color: "#000",
-          fontSize: "20px",
-          fontWeight: "bold",
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          lineHeight: 1,
-         }}
-        >
-         MSC-A2025011
-        </p>
-
-        <p
-         style={{
-          position: "absolute",
-          top: "72%",
-          left: "76%",
-          color: "#000",
-          fontSize: "20px",
-          fontWeight: "bold",
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          lineHeight: 1,
-         }}
-        >
-         2025
-        </p>
-
-        <p
-         style={{
-          position: "absolute",
-          top: "77.5%",
-          left: "71%",
-          color: "#000",
-          fontSize: "20px",
-          fontWeight: "bold",
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          lineHeight: 1,
-         }}
-        >
-         0123456789
-        </p>
        </div>
-      </div>
-     </Box>
-    </>
+      </Box>
+     </div>
+    )
+   ) : (
+    <div
+     style={{
+      minHeight: "50vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+     }}
+    >
+     <Typography variant="h6" color="error">
+      No ID Card Found!
+     </Typography>
+    </div>
    )}
   </>
  );

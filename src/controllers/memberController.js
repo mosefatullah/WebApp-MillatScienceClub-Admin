@@ -41,27 +41,38 @@ const insertNewMember = async (memberDetails, res) => {
   first_name,
   last_name,
   phone,
-  gender,
+  sex,
   education_institution,
   major,
   payment_reference_code,
+
+  created_at,
+  member_type,
  } = memberDetails;
  const query = `
-      INSERT INTO members (member_id, email, first_name, last_name, phone, gender, education_institution, major, payment_reference_code)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`;
+      INSERT INTO members (member_id, email, first_name, last_name, phone, sex, education_institution, major, payment_reference_code${
+       created_at && member_type ? ", created_at, member_type" : ""})
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9${created_at && member_type ? ", $10, $11" : ""})`;
+
  try {
-  return await postgresql.query(query, [
+  await postgresql.query(query, [
    member_id,
    email,
    first_name,
    last_name,
    phone,
-   gender || null,
+   sex,
    education_institution,
    major,
    payment_reference_code,
+    ...(created_at && member_type ? [created_at, member_type] : []),
   ]);
+  return res
+   .status(201)
+   .json({ data: { message: "Registration successful!" } });
  } catch (error) {
+  console.log(error);
+  
   return res
    .status(commonCode)
    .json({ error: { message: commonError, code: "ERROR_DB" } });
@@ -117,7 +128,7 @@ const registerMember = async (req, res) => {
   first_name,
   last_name,
   phone,
-  gender,
+  sex,
   education_institution,
   major,
   payment_reference_code,
@@ -159,24 +170,20 @@ const registerMember = async (req, res) => {
    });
   }
 
-  await insertNewMember(
+  return await insertNewMember(
    {
     member_id,
     email,
     first_name,
     last_name,
     phone,
-    gender,
+    sex,
     education_institution,
     major,
     payment_reference_code,
    },
    res
   );
-
-  return res
-   .status(201)
-   .json({ data: { message: "Registration successful!" } });
  }
 };
 
@@ -191,15 +198,25 @@ const getMemberList = async (req, res) => {
  }
 };
 
-const deleteMember = async (req, res) => {
- const { memberId } = req.params;
+const deleteMembers = async (req, res) => {
+ const { id: id_array } = req.body;
  try {
-  await postgresql.query("DELETE FROM members WHERE member_id = $1", [
-   memberId,
+  if (!Array.isArray(id_array) || id_array.length === 0) {
+   console.log(req.body);
+
+   return res.status(400).json({
+    error: {
+     message: "No input provided!",
+     code: "ERROR",
+    },
+   });
+  }
+  await postgresql.query("DELETE FROM members WHERE member_id = ANY($1)", [
+   id_array,
   ]);
   return res
    .status(200)
-   .json({ data: { message: "Member deleted successfully" } });
+   .json({ data: { message: "Members deleted successfully" } });
  } catch (error) {
   return res
    .status(commonCode)
@@ -207,10 +224,199 @@ const deleteMember = async (req, res) => {
  }
 };
 
+const getMemberInfo = async (req, res) => {
+ const { memberId } = req.params;
+ try {
+  const result = await postgresql.query(
+   "SELECT * FROM members WHERE member_id = $1",
+   [memberId]
+  );
+  if (result.rows.length === 0) {
+   return res.status(404).json({
+    error: { message: "Member not found", code: "ERROR" },
+   });
+  }
+  return res.status(200).json({ data: result.rows[0] });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
+const getMemberRoles = async (req, res) => {
+ try {
+  const result = await postgresql.query("SELECT * FROM member_roles");
+  if (result.rows.length === 0) {
+   return res.status(404).json({
+    error: { message: "No roles found", code: "ERROR" },
+   });
+  }
+  return res.status(200).json({ data: result.rows });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
+const addNewRole = async (req, res) => {
+ const { name, description } = req.body;
+ if (!name) {
+  return res.status(400).json({
+   error: { message: "Role name is required", code: "ERROR" },
+  });
+ }
+ try {
+  const result = await postgresql.query(
+   "INSERT INTO member_roles (name, description) VALUES ($1, $2)",
+   [name, description]
+  );
+  return res.status(201).json({ data: { message: "Role added successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
+const deleteMembersRole = async (req, res) => {
+ const { name } = req.params;
+ try {
+  const result = await postgresql.query(
+   "DELETE FROM member_roles WHERE name = $1",
+   [name]
+  );
+  if (result.rows.length === 0) {
+   return res.status(404).json({
+    error: { message: "Role not found", code: "ERROR" },
+   });
+  }
+  return res
+   .status(200)
+   .json({ data: { message: "Role deleted successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
+const changeMemberRole = async (req, res) => {
+ const { memberId } = req.params;
+ const { member_type } = req.body;
+ if (!member_type) {
+  return res.status(400).json({
+   error: { message: "Member_type is required", code: "ERROR" },
+  });
+ }
+ try {
+  const memberCheck = await postgresql.query(
+   "SELECT * FROM members WHERE member_id = $1",
+   [memberId]
+  );
+  if (memberCheck.rows.length === 0) {
+   return res.status(404).json({
+    error: { message: "Member not found", code: "ERROR" },
+   });
+  }
+
+  const result = await postgresql.query(
+   "UPDATE members SET member_type = $1 WHERE member_id = $2",
+   [member_type, memberId]
+  );
+  return res
+   .status(200)
+   .json({ data: { message: "Member role updated successfully" } });
+ } catch (error) {
+  return res
+   .status(commonCode)
+   .json({ error: { message: commonError, code: "ERROR" } });
+ }
+};
+
+const addMemberManually = async (req, res) => {
+ const {
+  email,
+  first_name,
+  last_name,
+  phone,
+  sex,
+  education_institution,
+  major,
+  payment_reference_code,
+
+  member_type,
+  member_id,
+  entry_year,
+ } = req.body;
+
+ const { isValid, missingField } = validateFields({
+  first_name,
+  last_name,
+  phone,
+  education_institution,
+  major,
+  sex,
+ });
+
+ if (!isValid) {
+  return res
+   .status(400)
+   .json({ error: { message: `${missingField} is required.`, code: "ERROR" } });
+ }
+
+ const memId = member_id || (await generateMemberId(res));
+
+ function formatCustomDate(entryYear) {
+  const now = new Date();
+
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+
+  const ampm = hours >= 12 ? "PM" : "AM";
+  const formattedHours = hours % 12 || 12;
+
+  const pad = (n) => n.toString().padStart(2, "0");
+
+  return `${month}/${day}/${entryYear}, ${pad(formattedHours)}:${pad(
+   minutes
+  )}:${pad(seconds)} ${ampm}`;
+ }
+
+ return await insertNewMember(
+  {
+   member_id: memId,
+   email: email || "None",
+   first_name,
+   last_name,
+   phone,
+   sex,
+   education_institution,
+   major,
+   payment_reference_code,
+   created_at: entry_year ? formatCustomDate(entry_year) : new Date(),
+   member_type: member_type,
+  },
+  res
+ );
+};
+
 /* ROUTES */
 
 router.post("/register", registerMember);
 router.get("/list", checkAuth, getMemberList);
-router.delete("/:memberId", checkAuth, deleteMember);
+router.post("/delete/list", checkAuth, deleteMembers);
+router.get("/id/:memberId", checkAuth, getMemberInfo);
+
+router.get("/roles", checkAuth, getMemberRoles);
+router.post("/roles/add", checkAuth, addNewRole);
+router.delete("/roles/:name", checkAuth, deleteMembersRole);
+router.post("/change-role/:memberId", checkAuth, changeMemberRole);
+
+router.post("/add", checkAuth, addMemberManually);
 
 module.exports = router;

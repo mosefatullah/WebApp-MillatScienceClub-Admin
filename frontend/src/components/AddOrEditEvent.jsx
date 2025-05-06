@@ -45,12 +45,6 @@ function AddOrEditEvent({ eventId, open, onClose }) {
   e.preventDefault();
   setIsLoading(true);
 
-  if (!event.direct_link && !event.registration_link) {
-   alert("Either direct link or registration link is required");
-   setIsLoading(false);
-   return;
-  }
-
   const fn = (pic) => {
    addEvent(
     {
@@ -372,7 +366,7 @@ function AddOrEditEvent({ eventId, open, onClose }) {
        sx={{ m: 0, mt: 2, display: "block" }}
        color="text.secondary"
       >
-       Link <span>*</span>
+       Link
       </Typography>
       <TextField
        fullWidth

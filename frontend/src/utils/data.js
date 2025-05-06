@@ -33,8 +33,10 @@ async function through(method, url, body, success, error) {
   });
 }
 
-export const api = "https://api.mscbd.org/api/v1";
-export const uploadHost = "https://api.mscbd.org";
+/*export const api = "https://api.mscbd.org/api/v1";
+export const uploadHost = "https://api.mscbd.org";*/
+export const api = "http://localhost:4000/api/v1";
+export const uploadHost = "http://localhost:4000";
 
 export const login = ({ email, password }, success, error) => {
  through("POST", api + "/auth/login", { email, password }, success, error);
@@ -80,8 +82,8 @@ export const deleteEvent = (id, success, error) => {
  through("DELETE", api + "/event/" + id, null, success, error);
 };
 
-export const deleteMember = (id, success, error) => {
- through("DELETE", api + "/member/" + id, null, success, error);
+export const deleteMembers = (id, success, error) => {
+ through("POST", api + "/member/delete/list", {id}, success, error);
 };
 
 export const getResourceList = (success, error) => {
@@ -108,4 +110,28 @@ export const uploadImage = (formData, success, error) => {
 
 export const updateEvent = (eventId, event, success, error) => {
  through("POST", api + "/event/update/" + eventId, event, success, error);
+};
+
+export const getMemberInfo = (id, success, error) => {
+ through("GET", api + "/member/id/" + id, null, success, error);
+};
+
+export const getMemberRoles = (success, error) => {
+ through("GET", api + "/member/roles", null, success, error);
+};
+
+export const addMemberRole = (data, success, error) => {
+ through("POST", api + "/member/roles/add", data, success, error);
+};
+
+export const deleteMemberRole = (name, success, error) => {
+ through("DELETE", api + "/member/roles/" + name, null, success, error);
+};
+
+export const changeMemberRole = (memberId, data, success, error) => {
+ through("POST", api + "/member/change-role/" + memberId, data, success, error);
+};
+
+export const addMemberManually = (data, success, error) => {
+ through("POST", api + "/member/add", data, success, error);
 };

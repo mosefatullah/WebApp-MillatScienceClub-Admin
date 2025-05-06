@@ -7,8 +7,9 @@ import Admin from "./pages/Admin";
 import Member from "./pages/Member";
 import Events from "./pages/Events";
 import Resources from "./pages/Resources";
-import Sitemap from "./pages/Sitemap";
 import IDCard from "./pages/IDCard";
+import Roles from "./pages/Roles";
+import ManualAdd from "./pages/ManualAdd";
 
 function App() {
  return (
@@ -21,14 +22,6 @@ function App() {
       element={
        <L>
         <Admin />
-       </L>
-      }
-     />
-     <Route
-      path="/sitemap"
-      element={
-       <L>
-        <Sitemap />
        </L>
       }
      />
@@ -49,7 +42,22 @@ function App() {
       }
      />
      <Route
-      path="/members/id-card"
+      path="/member-roles"
+      element={
+       <L>
+        <Roles />
+       </L>
+      }
+     />
+     <Route
+        path="/members/manual-add"
+        element={
+         <L>
+            <ManualAdd />
+         </L>
+        }/>
+     <Route
+      path="/id-card"
       element={
        <L>
         <IDCard />
