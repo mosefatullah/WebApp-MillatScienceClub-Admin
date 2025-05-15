@@ -1,7 +1,3 @@
-a {
-    text-decoration: none;
-    color: inherit;
-}
 
 /*
  * The Typekit service used to deliver this font or fonts for use on websites
@@ -25,3 +21,11 @@ font-display:auto;font-style:normal;font-weight:700;font-stretch:normal;
 }
 
 .tk-myriad-pro-condensed { font-family: "myriad-pro-condensed",sans-serif; }
+
+
+/********/
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
